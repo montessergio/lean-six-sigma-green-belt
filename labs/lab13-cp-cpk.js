@@ -32,7 +32,7 @@ const FILA = { 'no-capaz': 0, marginal: 1, capaz: 2, alta: 3, 'clase-mundial': 4
 const COLOR_ESTADO = { critico: COLOR.coral, atencion: COLOR.ambar, cumple: COLOR.teal };
 
 const UMBRAL = {
-  titulo: 'Interpretación del Cpk (guía M5 §5)',
+  titulo: 'Interpretación del Cpk (guía M5 §5 y hoja «Cp-Cpk»)',
   filas: [
     { rango: '< 1.00', texto: 'proceso no capaz; genera piezas fuera de especificación' },
     { rango: '1.00 – 1.33', texto: 'capacidad marginal' },

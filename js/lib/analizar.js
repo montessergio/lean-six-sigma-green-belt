@@ -196,13 +196,11 @@ export const esCalificacion = (v) => Number.isInteger(v) && v >= 1 && v <= 10;
 /** RPN = Severidad × Ocurrencia × Detección (NaN si alguna calificación no es un entero de 1 a 10). */
 export const rpn = (s, o, d) => (esCalificacion(s) && esCalificacion(o) && esCalificacion(d) ? s * o * d : NaN);
 
-/** Clase de un RPN según el criterio: «guia» (< 50 · 50 a 100 · > 100) o «excel» (< 100 · 100 a 199 · ≥ 200). */
-function nivelPorRpn(valor, criterio) {
-  if (criterio === 'excel') {
-    if (valor >= 200) return { nivel: 'inmediata', etiqueta: 'Acción inmediata' };
-    if (valor >= 100) return { nivel: 'accion', etiqueta: 'Acción' };
-    return { nivel: 'bajo', etiqueta: 'Monitorear' };
-  }
+/**
+ * Clase de un RPN: menos de 50 monitorear · 50 a 100 revisar y priorizar · más de 100 acción requerida. Son los cortes de
+ * la guía (M6 §4) y los de la hoja «AMEF» de la plantilla.
+ */
+function nivelPorRpn(valor) {
   if (valor > 100) return { nivel: 'accion', etiqueta: 'Acción requerida' };
   if (valor >= 50) return { nivel: 'revisar', etiqueta: 'Revisar y priorizar' };
   return { nivel: 'bajo', etiqueta: 'Bajo: monitorear' };
@@ -212,9 +210,9 @@ function nivelPorRpn(valor, criterio) {
  * Prioridad de un modo de falla. Una Severidad ≥ 9 exige revisión sin importar el RPN (guía M6 §4 y plantilla);
  * `porRpn` conserva lo que diría el RPN por sí solo.
  */
-export function prioridadAmef(s, valorRpn, criterio = 'guia') {
-  const porRpn = nivelPorRpn(valorRpn, criterio);
-  if (s >= 9) return { nivel: 'revision', etiqueta: criterio === 'excel' ? 'Revisar (S≥9)' : 'Revisión independiente (S ≥ 9)', severa: true, porRpn };
+export function prioridadAmef(s, valorRpn) {
+  const porRpn = nivelPorRpn(valorRpn);
+  if (s >= 9) return { nivel: 'revision', etiqueta: 'Revisión independiente (S ≥ 9)', severa: true, porRpn };
   return { ...porRpn, severa: false, porRpn };
 }
 
@@ -224,7 +222,7 @@ export function prioridadAmef(s, valorRpn, criterio = 'guia') {
  * Una fila con texto pero sin las tres calificaciones queda sin RPN (la plantilla lo deja en blanco) y se cuenta en
  * `incompletas`; una calificación fuera de 1 a 10 o no entera cuenta en `invalidas`.
  */
-export function resumenAmef(filas, { criterio = 'guia' } = {}) {
+export function resumenAmef(filas) {
   const evaluadas = [];
   let incompletas = 0;
   let invalidas = 0;
@@ -243,20 +241,19 @@ export function resumenAmef(filas, { criterio = 'guia' } = {}) {
     }
     const [s, o, d] = numeros;
     const valor = s * o * d;
-    evaluadas.push({ indice, paso: textos[0], modo: textos[1], efecto: textos[2], causa: textos[3], control: textos[4], accion: textos[5], s, o, d, rpn: valor, ...prioridadAmef(s, valor, criterio) });
+    evaluadas.push({ indice, paso: textos[0], modo: textos[1], efecto: textos[2], causa: textos[3], control: textos[4], accion: textos[5], s, o, d, rpn: valor, ...prioridadAmef(s, valor) });
   });
   const ranking = [...evaluadas].sort((a, b) => b.rpn - a.rpn || a.indice - b.indice);
   const cuenta = (nivel) => evaluadas.filter((f) => f.porRpn.nivel === nivel).length;
   return {
     valido: evaluadas.length > 0,
-    criterio,
     filas: evaluadas,
     ranking,
     incompletas,
     invalidas,
     rpnMax: evaluadas.length ? ranking[0].rpn : NaN,
     nSeveridad: evaluadas.filter((f) => f.s >= 9).length,
-    porRpn: { inmediata: cuenta('inmediata'), accion: cuenta('accion'), revisar: cuenta('revisar'), bajo: cuenta('bajo') },
+    porRpn: { accion: cuenta('accion'), revisar: cuenta('revisar'), bajo: cuenta('bajo') },
   };
 }
 

@@ -250,7 +250,7 @@ export function fraccionFuera({ media: mu, sigma, lsl = NaN, usl = NaN }) {
 }
 
 /**
- * Lectura de un índice de capacidad (guía M5 §5; la plantilla «Cp-Cpk» usa el mismo mínimo de 1.33):
+ * Lectura de un índice de capacidad (guía M5 §5 y hoja «Cp-Cpk» de la plantilla, que la leen igual):
  * < 1.00 no capaz · 1.00–1.33 marginal · 1.33–1.67 capaz · ≥ 1.67 alta capacidad · ≥ 2.00 clase mundial.
  * Los cortes son los números de la tabla impresa (1.33, no 4/3): un Cpk de 1.33 es «capaz», como en Excel.
  */

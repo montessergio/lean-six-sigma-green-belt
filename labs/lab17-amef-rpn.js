@@ -10,10 +10,9 @@
  *   sustituyó por la Prioridad de Acción (AP); la guía la menciona sin dar su tabla, así que aquí no se calcula.
  * Función pura de los datos capturados; la interfaz solo pinta lo que devuelve calcular().
  *
- * Dos criterios de prioridad, porque la guía y la plantilla no coinciden:
- *   guía:      menos de 50 bajo · 50 a 100 revisar y priorizar · más de 100 acción requerida;
- *   plantilla: menos de 100 monitorear · 100 a 199 acción · 200 o más acción inmediata.
- * (Un RPN de exactamente 100 es «revisar» en la guía y «acción» en la plantilla.)
+ * Un solo criterio de prioridad, el de la guía (M6 §4) y el de la hoja «AMEF» de la plantilla, que coinciden:
+ *   menos de 50 bajo (monitorear) · 50 a 100 revisar y priorizar · más de 100 acción requerida;
+ *   y una Severidad ≥ 9 exige revisión obligatoria sin importar el RPN. (Un RPN de exactamente 100 es «revisar».)
  *
  * Presets: los tres modos de falla de la guía (192 · 54 · 42), el ejemplo de empaque de los Ejercicios 2 y 3 (210 → 70)
  * y los tres de la plantilla (240 · 180 con S ≥ 9 · 120).
@@ -26,34 +25,26 @@ import { entero, num, plural } from '../js/core/format.js';
 const MAX_MODOS = 20; // la plantilla evalúa hasta 20 filas
 const COLOR_TIER = [COLOR.verde, COLOR.ambar, COLOR.coral];
 
-/** Las tres clases de RPN de cada criterio, de la más baja (tier 0) a la más alta (tier 2). */
-const NIVELES = {
-  guia: [
-    { nivel: 'bajo', rango: 'Menos de 50', leyenda: 'Bajo · menos de 50', etiqueta: 'Bajo: monitorear', texto: 'se monitorea en la siguiente revisión (guía M6 §4)' },
-    { nivel: 'revisar', rango: '50 a 100', leyenda: 'Revisar y priorizar · 50 a 100', etiqueta: 'Revisar y priorizar', texto: 'se prioriza según los recursos disponibles (guía M6 §4)' },
-    { nivel: 'accion', rango: 'Más de 100', leyenda: 'Acción requerida · más de 100', etiqueta: 'Acción requerida', texto: 'se actúa; si no se actúa de inmediato, se documenta la justificación (guía M6 §4)' },
-  ],
-  excel: [
-    { nivel: 'bajo', rango: 'Menos de 100', leyenda: 'Monitorear · menos de 100', etiqueta: 'Monitorear', texto: 'se monitorea (hoja «AMEF»)' },
-    { nivel: 'accion', rango: '100 a 199', leyenda: 'Acción · 100 a 199', etiqueta: 'Acción', texto: 'se actúa (hoja «AMEF»)' },
-    { nivel: 'inmediata', rango: '200 o más', leyenda: 'Acción inmediata · 200 o más', etiqueta: 'Acción inmediata', texto: 'se actúa de inmediato (hoja «AMEF»)' },
-  ],
-};
-const LINEAS = { guia: [50, 100], excel: [100, 200] };
-const NOMBRE_CRITERIO = { guia: 'la guía', excel: 'la plantilla' };
-const tierDe = (nivel, criterio) => Math.max(0, NIVELES[criterio].findIndex((n) => n.nivel === nivel));
-const pideAccion = (nivel) => nivel === 'accion' || nivel === 'inmediata';
+/** Las tres clases de RPN, de la más baja (tier 0) a la más alta (tier 2): las de la guía y las de la hoja «AMEF». */
+const NIVELES = [
+  { nivel: 'bajo', rango: 'Menos de 50', leyenda: 'Bajo · menos de 50', etiqueta: 'Bajo: monitorear', texto: 'se monitorea en la siguiente revisión (guía M6 §4 y hoja «AMEF»)' },
+  { nivel: 'revisar', rango: '50 a 100', leyenda: 'Revisar y priorizar · 50 a 100', etiqueta: 'Revisar y priorizar', texto: 'se prioriza según los recursos disponibles (guía M6 §4 y hoja «AMEF»)' },
+  { nivel: 'accion', rango: 'Más de 100', leyenda: 'Acción requerida · más de 100', etiqueta: 'Acción requerida', texto: 'se actúa; si no se actúa de inmediato, se documenta la justificación (guía M6 §4 y hoja «AMEF»)' },
+];
+const LINEAS = [50, 100];
+const tierDe = (nivel) => Math.max(0, NIVELES.findIndex((n) => n.nivel === nivel));
+const pideAccion = (nivel) => nivel === 'accion';
 
 const SEVERIDAD_9 = 'revisión independiente obligatoria, sin importar el RPN: ningún umbral basado solo en S × O × D debería ser la última palabra (guía M6 §4; plantilla «AMEF»)';
 
-const umbralDe = (criterio, { tierTop = -1, severos = 0 } = {}) => ({
-  titulo: criterio === 'excel' ? 'Cómo leer el RPN (criterio de la plantilla)' : 'Cómo leer el RPN (criterio de la guía)',
+const umbralDe = ({ tierTop = -1, severos = 0 } = {}) => ({
+  titulo: 'Cómo leer el RPN (criterio de la guía y de la plantilla)',
   filas: [
     {
       rango: 'S, O y D',
       texto: 'cada una es un entero de 1 a 10 y RPN = S × O × D va de 1 a 1,000. La Detección va invertida: 1 = detección casi segura, 10 = prácticamente indetectable (guía M6 §4)',
     },
-    ...NIVELES[criterio].map((n, i) => ({ rango: n.rango, texto: `RPN ${n.etiqueta.toLowerCase()}: ${n.texto}`, activa: i === tierTop })),
+    ...NIVELES.map((n, i) => ({ rango: n.rango, texto: `RPN ${n.etiqueta.toLowerCase()}: ${n.texto}`, activa: i === tierTop })),
     { rango: 'S ≥ 9, cualquier RPN', texto: SEVERIDAD_9, activa: severos > 0 },
     {
       rango: 'Prioridad de Acción (AP)',
@@ -101,22 +92,22 @@ export default function lab17(ctx = {}) {
     {
       id: 'guia', etiqueta: 'Guía M6 §4: tres modos de la línea de arneses (192 · 54 · 42)',
       ayuda: 'Los tres modos de la guía. El etiquetado fue la segunda categoría más frecuente del Pareto (LAB 15), pero con S=3 y D=2 queda con el RPN más bajo; la falla de continuidad (192) concentra el riesgo. El conector mal asentado tiene RPN 54 y, aun así, S=9 exige revisión independiente.',
-      valores: { criterio: 'guia', modos: guia, ...SIN_MEJORA },
+      valores: { modos: guia, ...SIN_MEJORA },
     },
     ...(empaque
       ? [{
         id: 'empaque', etiqueta: 'Guía Ej. 2 y 3: sellado de bolsas (210 → 70)',
         ayuda: 'Ejercicio 2: sellado incompleto de bolsa, 7 × 5 × 6 = 210. El simulador ya trae la mejora del Ejercicio 3 (un sensor que verifica el 100 % de las bolsas: Detección de 6 a 2): el RPN cae a 70, pero la Ocurrencia sigue en 5, es decir, la falla ocurre con la misma frecuencia.',
         valores: {
-          criterio: 'guia', modos: empaque.filas.map(aFila), mejoraFila: '1', sNueva: NaN, oNueva: NaN, dNueva: empaque.dNueva ?? 2,
+          modos: empaque.filas.map(aFila), mejoraFila: '1', sNueva: NaN, oNueva: NaN, dNueva: empaque.dNueva ?? 2,
         },
       }]
       : []),
     ...(excel
       ? [{
         id: 'excel', etiqueta: 'Plantilla Excel «AMEF»: atornillado, crimpado y etiquetado',
-        ayuda: 'Los tres ejemplos de la hoja «AMEF», con su criterio: 100 es acción y 200 acción inmediata. El crimpado (9 × 4 × 5 = 180) sería solo «Acción» por RPN, pero S=9 lo manda a revisión obligatoria.',
-        valores: { criterio: 'excel', modos: excel, ...SIN_MEJORA },
+        ayuda: 'Los tres ejemplos de la hoja «AMEF», que usa los mismos umbrales que la guía: los tres pasan de 100 y piden acción (RPN > 100). El crimpado (9 × 4 × 5 = 180) además tiene S=9, que exige revisión obligatoria sin importar el RPN.',
+        valores: { modos: excel, ...SIN_MEJORA },
       }]
       : []),
   ];
@@ -131,14 +122,6 @@ export default function lab17(ctx = {}) {
     resumen: 'Califica cada modo de falla con Severidad, Ocurrencia y Detección, calcula el RPN, ordénalos por riesgo y comprueba qué cambia si mejoras una calificación, sin perder de vista que S ≥ 9 se revisa siempre.',
     panelAncho: true,
     entradas: [
-      {
-        id: 'criterio', tipo: 'opcion', etiqueta: 'Criterio de prioridad del RPN', valor: 'guia',
-        opciones: [
-          { valor: 'guia', texto: 'Guía M6 §4: menos de 50 · 50 a 100 · más de 100' },
-          { valor: 'excel', texto: 'Plantilla Excel: menos de 100 · 100 a 199 · 200 o más' },
-        ],
-        ayuda: 'La guía y la plantilla usan umbrales distintos; un RPN de 100 es «revisar» en una y «acción» en la otra. En ambas, S ≥ 9 exige revisión.',
-      },
       {
         id: 'modos', tipo: 'tabla', etiqueta: 'Modos de falla y sus calificaciones',
         columnas: [
@@ -166,7 +149,7 @@ export default function lab17(ctx = {}) {
       { id: 'dNueva', tipo: 'numero', etiqueta: 'Detección nueva (D)', valor: NaN, min: 1, max: 10, marcador: 'sin cambio', ayuda: 'Baja si se detecta mejor (p. ej. una verificación automática al 100 %), pero la falla sigue ocurriendo con la misma frecuencia.' },
     ],
     presets,
-    umbral: umbralDe('guia'),
+    umbral: umbralDe(),
     supuesto: SUPUESTO,
     preguntas: [
       'Si solo pudieras atacar un modo de falla, ¿cuál elegirías por RPN? ¿Y por severidad? ¿Coinciden? ¿Qué haces con los modos de S ≥ 9 aunque su RPN sea bajo?',
@@ -178,16 +161,14 @@ export default function lab17(ctx = {}) {
 
     calcular(e) {
       const aviso = [];
-      const criterio = e.criterio === 'excel' ? 'excel' : 'guia';
-      const niveles = NIVELES[criterio];
-      const r = resumenAmef(e.modos, { criterio });
+      const r = resumenAmef(e.modos);
       if (r.incompletas) aviso.push(`Filas con texto pero sin las tres calificaciones (no tienen RPN): ${entero(r.incompletas)}. Escribe S, O y D (enteros de 1 a 10) o quita la fila.`);
       if (r.invalidas) aviso.push(`Filas con calificaciones que no son enteros de 1 a 10 (se ignoraron): ${entero(r.invalidas)}.`);
 
       if (!r.valido) {
         return {
           aviso,
-          umbral: umbralDe(criterio),
+          umbral: umbralDe(),
           vacio: 'Captura al menos un modo de falla con sus tres calificaciones (S, O y D, enteros de 1 a 10) para ver el RPN, el ranking y la prioridad.',
           semaforos: [{ nombre: 'Datos', estado: 'sin-datos', texto: aviso.length ? 'Revisa el aviso sobre la captura.' : 'Sin modos de falla calificados.' }],
         };
@@ -195,9 +176,9 @@ export default function lab17(ctx = {}) {
 
       const n = r.filas.length;
       const top = r.ranking[0];
-      const tierTop = tierDe(top.porRpn.nivel, criterio);
+      const tierTop = tierDe(top.porRpn.nivel);
       const severos = r.ranking.filter((f) => f.severa);
-      const nAccion = r.porRpn.accion + r.porRpn.inmediata;
+      const nAccion = r.porRpn.accion;
 
       /* ---- simulador «¿y si mejoramos?» ---- */
       const filaMejora = Number.parseInt(e.mejoraFila, 10);
@@ -211,16 +192,14 @@ export default function lab17(ctx = {}) {
       } else if (objetivo) {
         const m = mejoraAmef({ s: objetivo.s, o: objetivo.o, d: objetivo.d }, { s: e.sNueva, o: e.oNueva, d: e.dNueva });
         if (!m.valido) aviso.push('Las calificaciones nuevas deben ser enteros de 1 a 10.');
-        else sim = { objetivo, ...m, prioridad: prioridadAmef(m.nuevo.s, m.despues, criterio) };
+        else sim = { objetivo, ...m, prioridad: prioridadAmef(m.nuevo.s, m.despues) };
       }
 
       /* ---- salidas ---- */
       const salidas = [
         { id: 'evaluados', etiqueta: 'Modos evaluados', valor: entero(n), color: 'teal', nota: r.incompletas + r.invalidas ? `${entero(r.incompletas + r.invalidas)} sin RPN (ver el aviso)` : 'con S, O y D completos' },
         { id: 'rpnMax', etiqueta: 'RPN máximo', valor: entero(r.rpnMax), color: ['verde', 'ambar', 'coral'][tierTop], nota: `${top.s} × ${top.o} × ${top.d} · «${nombreDe(top)}»` },
-        criterio === 'guia'
-          ? { id: 'acciones', etiqueta: 'Piden acción (RPN > 100)', valor: `${entero(nAccion)} de ${entero(n)}`, color: 'azul', nota: `${plural(r.porRpn.revisar, 'modo')} por revisar (RPN de 50 a 100)` }
-          : { id: 'acciones', etiqueta: 'Piden acción (RPN ≥ 100)', valor: `${entero(nAccion)} de ${entero(n)}`, color: 'azul', nota: `${entero(r.porRpn.inmediata)} de acción inmediata (RPN ≥ 200)` },
+        { id: 'acciones', etiqueta: 'Piden acción (RPN > 100)', valor: `${entero(nAccion)} de ${entero(n)}`, color: 'azul', nota: `${plural(r.porRpn.revisar, 'modo')} por revisar (RPN de 50 a 100)` },
         { id: 'severos', etiqueta: 'Severidad ≥ 9', valor: entero(r.nSeveridad), color: r.nSeveridad ? 'coral' : undefined, nota: r.nSeveridad ? 'revisión obligatoria, cualquiera que sea su RPN' : 'ninguno activa la regla de revisión' },
       ];
       if (sim) {
@@ -234,11 +213,11 @@ export default function lab17(ctx = {}) {
       const semaforos = [];
       const detalleTop = `${entero(top.rpn)} = ${top.s} × ${top.o} × ${top.d}`;
       if (tierTop === 2) {
-        semaforos.push({ nombre: 'Prioridad por RPN', estado: 'critico', texto: `«${nombreDe(top)}» tiene el mayor RPN (${detalleTop}): ${minuscula(niveles[2].etiqueta)} según ${NOMBRE_CRITERIO[criterio]}. Ahí conviene concentrar la mejora, tras confirmar las calificaciones con el equipo.` });
+        semaforos.push({ nombre: 'Prioridad por RPN', estado: 'critico', texto: `«${nombreDe(top)}» tiene el mayor RPN (${detalleTop}): ${minuscula(NIVELES[2].etiqueta)} según la guía y la plantilla. Ahí conviene concentrar la mejora, tras confirmar las calificaciones con el equipo.` });
       } else if (tierTop === 1) {
-        semaforos.push({ nombre: 'Prioridad por RPN', estado: 'atencion', texto: `El mayor RPN es ${detalleTop} («${nombreDe(top)}»): ${minuscula(niveles[1].etiqueta)} según ${NOMBRE_CRITERIO[criterio]}. Prioriza según los recursos disponibles.` });
+        semaforos.push({ nombre: 'Prioridad por RPN', estado: 'atencion', texto: `El mayor RPN es ${detalleTop} («${nombreDe(top)}»): ${minuscula(NIVELES[1].etiqueta)} según la guía y la plantilla. Prioriza según los recursos disponibles.` });
       } else {
-        semaforos.push({ nombre: 'Prioridad por RPN', estado: 'cumple', texto: `Todos los RPN quedan por debajo del umbral de revisión; el mayor es ${detalleTop} («${nombreDe(top)}»). ${niveles[0].etiqueta} en la siguiente revisión.` });
+        semaforos.push({ nombre: 'Prioridad por RPN', estado: 'cumple', texto: `Todos los RPN quedan por debajo del umbral de revisión; el mayor es ${detalleTop} («${nombreDe(top)}»). ${NIVELES[0].etiqueta} en la siguiente revisión.` });
       }
 
       if (severos.length) {
@@ -302,7 +281,7 @@ export default function lab17(ctx = {}) {
         }
       }
 
-      const umbral = umbralDe(criterio, { tierTop, severos: severos.length });
+      const umbral = umbralDe({ tierTop, severos: severos.length });
       const supuesto = { ...SUPUESTO, estado: 'informativo', detalle: 'Antes de invertir, verifica con datos las causas de los modos de mayor prioridad (Pareto, LAB 15; ANOVA, LAB 18; regresión, LAB 19) y confirma las calificaciones con el equipo.' };
 
       /* ---- gráficas ---- */
@@ -318,7 +297,7 @@ export default function lab17(ctx = {}) {
       // Elementos del ranking, en orden; con el simulador, la barra «con la mejora» va justo debajo del modo que se mejora.
       const elementos = [];
       filas.forEach((f, i) => {
-        elementos.push({ mejora: false, f, tier: tierDe(f.porRpn.nivel, criterio), etiqueta: envolver(limpio(`${i + 1}. ${nombreDe(f)}`), 26, 2), hover: hoverDe(f) });
+        elementos.push({ mejora: false, f, tier: tierDe(f.porRpn.nivel), etiqueta: envolver(limpio(`${i + 1}. ${nombreDe(f)}`), 26, 2), hover: hoverDe(f) });
         if (sim && f.indice === sim.objetivo.indice) {
           const cambios = sim.cambios.map((c) => `${c.factor} de ${c.de} a ${c.a}`).join(' y ');
           elementos.push({
@@ -329,7 +308,7 @@ export default function lab17(ctx = {}) {
       });
       const etiquetas = elementos.map((el) => el.etiqueta);
       const hover = elementos.map((el) => el.hover);
-      const barras = niveles.map((nv, t) => ({
+      const barras = NIVELES.map((nv, t) => ({
         type: 'bar', orientation: 'h', name: nv.leyenda, y: etiquetas, x: elementos.map((el) => (!el.mejora && el.tier === t ? el.f.rpn : null)),
         marker: { color: COLOR_TIER[t], line: { width: 0 } },
         text: elementos.map((el) => (!el.mejora && el.tier === t && !el.f.severa ? entero(el.f.rpn) : '')), textposition: 'outside', textfont: { color: COLOR.blanco, size: 11 }, cliponaxis: false,
@@ -353,7 +332,7 @@ export default function lab17(ctx = {}) {
           customdata: marcas.map((i) => hover[i]), hovertemplate: '%{customdata}<extra></extra>',
         });
       }
-      const [l1, l2] = LINEAS[criterio];
+      const [l1, l2] = LINEAS;
       const xMax = Math.max(r.rpnMax * 1.22, l2 * 1.3);
       const serie = (nombre, clave, color) => ({
         type: 'bar', name: nombre, x: filas.map((f, i) => envolver(limpio(`${i + 1}. ${nombreDe(f)}`), 14, 3)), y: filas.map((f) => f[clave]),
@@ -402,7 +381,7 @@ export default function lab17(ctx = {}) {
             calc(entero(f.rpn)), { texto: f.severa ? `${f.etiqueta} · por RPN: ${f.porRpn.etiqueta}` : f.etiqueta, formula: true },
           ]),
           resaltar: [0],
-          pie: `RPN = S × O × D. Se ordena de mayor a menor (los empates, en el orden en que los capturaste). La prioridad usa el criterio de ${NOMBRE_CRITERIO[criterio]}; si S ≥ 9, manda la revisión obligatoria y se muestra también lo que diría el RPN solo. Resaltada: la fila de mayor RPN.`,
+          pie: `RPN = S × O × D. Se ordena de mayor a menor (los empates, en el orden en que los capturaste). La prioridad usa los cortes de la guía y de la hoja «AMEF» (50 y 100); si S ≥ 9, manda la revisión obligatoria y se muestra también lo que diría el RPN solo. Resaltada: la fila de mayor RPN.`,
         },
       ];
       if (sim) {

@@ -236,19 +236,18 @@ test('RPN: ¿y si mejoramos? Ej. 3 (210 → 70, −67 %), Ej. 6 (168 → 84, −
   assert.equal(A.mejoraAmef({ s: 7, o: 5, d: NaN }, { d: 3 }).motivo, 'actual');
 });
 
-test('AMEF: cortes del criterio de la guía (< 50 · 50 a 100 · > 100) y del Excel (< 100 · 100 a 199 · ≥ 200)', () => {
-  const guia = (v, s = 5) => A.prioridadAmef(s, v, 'guia').nivel;
-  assert.deepEqual([49, 50, 100, 101].map((v) => guia(v)), ['bajo', 'revisar', 'revisar', 'accion']);
-  const excel = (v, s = 5) => A.prioridadAmef(s, v, 'excel').nivel;
-  assert.deepEqual([99, 100, 199, 200].map((v) => excel(v)), ['bajo', 'accion', 'accion', 'inmediata']);
+test('AMEF: cortes del criterio de la guía y de la plantilla (< 50 · 50 a 100 · > 100): un RPN de 100 es «revisar»', () => {
+  const nivel = (v, s = 5) => A.prioridadAmef(s, v).nivel;
+  assert.deepEqual([49, 50, 100, 101].map((v) => nivel(v)), ['bajo', 'revisar', 'revisar', 'accion']);
   // S ≥ 9 manda sin importar el RPN, pero se conserva lo que diría el RPN
-  const severa = A.prioridadAmef(9, 54, 'guia');
+  const severa = A.prioridadAmef(9, 54);
   assert.deepEqual([severa.nivel, severa.severa, severa.porRpn.nivel, severa.etiqueta], ['revision', true, 'revisar', 'Revisión independiente (S ≥ 9)']);
-  assert.equal(A.prioridadAmef(9, 180, 'excel').etiqueta, 'Revisar (S≥9)');
-  assert.equal(A.prioridadAmef(8, 240, 'excel').etiqueta, 'Acción inmediata');
-  assert.equal(A.prioridadAmef(8, 192, 'guia').etiqueta, 'Acción requerida');
-  assert.equal(A.prioridadAmef(3, 42, 'guia').etiqueta, 'Bajo: monitorear');
-  assert.equal(A.prioridadAmef(5, 120, 'excel').etiqueta, 'Acción');
+  assert.equal(A.prioridadAmef(9, 180).porRpn.nivel, 'accion'); // el crimpado de la plantilla: 9·4·5 = 180
+  assert.equal(A.prioridadAmef(8, 192).etiqueta, 'Acción requerida');
+  assert.equal(A.prioridadAmef(8, 240).etiqueta, 'Acción requerida'); // ya no hay «acción inmediata» a partir de 200
+  assert.equal(A.prioridadAmef(5, 120).etiqueta, 'Acción requerida');
+  assert.equal(A.prioridadAmef(3, 42).etiqueta, 'Bajo: monitorear');
+  assert.equal(A.prioridadAmef(9, 999).severa, true);
 });
 
 test('AMEF: tres modos de la guía M6 §4 → RPN 192 / 54 / 42, el conector exige revisión y el orden es 192 > 54 > 42', () => {
@@ -262,23 +261,21 @@ test('AMEF: tres modos de la guía M6 §4 → RPN 192 / 54 / 42, el conector exi
   assert.deepEqual(r.filas.map((f) => f.nivel), ['accion', 'revision', 'bajo']);
   assert.equal(r.rpnMax, 192);
   assert.equal(r.nSeveridad, 1);
-  assert.deepEqual(r.porRpn, { inmediata: 0, accion: 1, revisar: 1, bajo: 1 }); // por RPN solo: 54 cae en «revisar»
+  assert.deepEqual(r.porRpn, { accion: 1, revisar: 1, bajo: 1 }); // por RPN solo: 54 cae en «revisar»
 });
 
-test('AMEF: ejemplo de la plantilla Excel (8·5·6, 9·4·5, 5·3·8) con el criterio del Excel', () => {
-  const r = A.resumenAmef(
-    [
-      { paso: 'Atornillado', modo: 'Torque bajo', efecto: 'Conector flojo', causa: 'Herramienta descalibrada', control: 'Verificación inicio de turno', s: 8, o: 5, d: 6 },
-      { paso: 'Crimpado', modo: 'Terminal mal crimpada', efecto: 'Circuito abierto', causa: 'Desgaste de aplicador', control: 'Inspección visual', s: 9, o: 4, d: 5 },
-      { paso: 'Etiquetado', modo: 'Etiqueta incorrecta', efecto: 'Mezcla de arneses', causa: 'Falta de poka-yoke', control: 'Ninguno', s: 5, o: 3, d: 8 },
-    ],
-    { criterio: 'excel' }
-  );
-  assert.deepEqual(r.filas.map((f) => [f.rpn, f.etiqueta]), [[240, 'Acción inmediata'], [180, 'Revisar (S≥9)'], [120, 'Acción']]);
+test('AMEF: ejemplo de la plantilla Excel (8·5·6, 9·4·5, 5·3·8) con los mismos cortes de la guía', () => {
+  const r = A.resumenAmef([
+    { paso: 'Atornillado', modo: 'Torque bajo', efecto: 'Conector flojo', causa: 'Herramienta descalibrada', control: 'Verificación inicio de turno', s: 8, o: 5, d: 6 },
+    { paso: 'Crimpado', modo: 'Terminal mal crimpada', efecto: 'Circuito abierto', causa: 'Desgaste de aplicador', control: 'Inspección visual', s: 9, o: 4, d: 5 },
+    { paso: 'Etiquetado', modo: 'Etiqueta incorrecta', efecto: 'Mezcla de arneses', causa: 'Falta de poka-yoke', control: 'Ninguno', s: 5, o: 3, d: 8 },
+  ]);
+  // la hoja «AMEF» rotula 240 y 120 «Acción requerida» y 180 (S = 9) «Revisión obligatoria»
+  assert.deepEqual(r.filas.map((f) => [f.rpn, f.etiqueta]), [[240, 'Acción requerida'], [180, 'Revisión independiente (S ≥ 9)'], [120, 'Acción requerida']]);
   assert.equal(r.rpnMax, 240);
   assert.equal(r.nSeveridad, 1);
-  // los conteos de la plantilla son por RPN: ≥ 200 · 100 a 199 · < 100 (el modo con S = 9 y RPN 180 cuenta en «100 a 199»)
-  assert.deepEqual(r.porRpn, { inmediata: 1, accion: 2, revisar: 0, bajo: 0 });
+  // los conteos de la hoja son por RPN: > 100 · 50 a 100 · < 50 (el modo con S = 9 y RPN 180 cuenta en «> 100»)
+  assert.deepEqual(r.porRpn, { accion: 3, revisar: 0, bajo: 0 });
   assert.deepEqual(r.ranking.map((f) => f.modo), ['Torque bajo', 'Terminal mal crimpada', 'Etiqueta incorrecta']);
 });
 

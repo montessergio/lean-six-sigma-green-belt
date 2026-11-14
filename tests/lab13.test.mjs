@@ -245,6 +245,11 @@ test('LAB13: los niveles de la guía (Cpk < 1, 1 a 1.33, 1.33 a 1.67, 1.67 a 2 y
     assert.match(semaforo(r.resultado, 'Cpk').texto, new RegExp(texto), `Cpk ${cpk}`);
     assert.deepEqual(activas(r), [fila], `Cpk ${cpk}`);
   }
+  // la hoja «Cp-Cpk» de la plantilla se lee con estos mismos cinco niveles
+  const r = await ejecutar(ARCHIVO, 'excel');
+  assert.equal(r.resultado.umbral.titulo, 'Interpretación del Cpk (guía M5 §5 y hoja «Cp-Cpk»)');
+  assert.match(semaforo(r.resultado, 'Cpk').texto, /Cpk = 1\.58: capaz/);
+  assert.deepEqual(activas(r), ['1.33 – 1.67']);
 });
 
 test('LAB13: los índices no cambian al cambiar de unidad (× 1000) ni al correr el cero (+ 100)', async () => {

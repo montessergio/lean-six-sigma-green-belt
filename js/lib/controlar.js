@@ -17,7 +17,7 @@ export const normalizarNombre = (t) => texto(t).normalize('NFD').replace(/[̀-ͯ
 
 /* ============================================================ PLAN DE CONTROL (LAB 24) ============================================================ */
 
-/** Umbral de RPN de la plantilla «Plan de Control» («Con RPN ≥ 100 en el AMEF»). */
+/** Umbral de RPN de la plantilla «Plan de Control» («Con RPN > 100 en el AMEF»): un RPN es alto si es mayor que este valor, como la «acción requerida» de la guía y del AMEF. */
 export const RPN_ALTO = 100;
 
 export const CLASIFICACIONES = Object.freeze(['Crítica', 'Significativa', 'Estándar']);
@@ -93,13 +93,13 @@ export function reaccionSoloDescarta(textoReaccion) {
  *
  * Por línea, igual que la plantilla:
  *   · «Incompleto: falta …» si falta alguno de los ocho campos obligatorios (CAMPOS_PLAN);
- *   · «Revisar clasificación (RPN alto)» si está completa, su modo del AMEF tiene RPN ≥ `rpnAlto` y no se clasificó como
+ *   · «Revisar clasificación (RPN alto)» si está completa, su modo del AMEF tiene RPN > `rpnAlto` y no se clasificó como
  *     Crítica ni Significativa;
  *   · «Completo» en cualquier otro caso.
  * `ref` se compara con el nombre del modo sin acentos ni mayúsculas; si no está en el AMEF, `refEstado` = 'no-encontrada'.
  *
  * Cobertura (idea de la plantilla: «toma cada modo de falla importante del AMEF y define cómo se previene o detecta»): un modo
- * es importante si su RPN ≥ `rpnAlto` o su severidad es ≥ 9; `sinControl` son los importantes que ninguna línea referencia.
+ * es importante si su RPN > `rpnAlto` o su severidad es ≥ 9; `sinControl` son los importantes que ninguna línea referencia.
  */
 export function resumenPlan(lineas, modos = [], { rpnAlto = RPN_ALTO } = {}) {
   const porNombre = new Map(modos.map((m) => [m.clave ?? normalizarNombre(m.modo), m]));
@@ -112,7 +112,7 @@ export function resumenPlan(lineas, modos = [], { rpnAlto = RPN_ALTO } = {}) {
     const refEstado = !ref ? 'sin-ref' : modo ? 'ligada' : 'no-encontrada';
     const rpn = modo ? modo.rpn : NaN;
     const clasificacion = texto(l.clasificacion);
-    const reclasificar = faltan.length === 0 && finito(rpn) && rpn >= rpnAlto && clasificacion !== 'Crítica' && clasificacion !== 'Significativa';
+    const reclasificar = faltan.length === 0 && finito(rpn) && rpn > rpnAlto && clasificacion !== 'Crítica' && clasificacion !== 'Significativa';
     let estado = 'completo';
     let estadoTexto = 'Completo';
     if (faltan.length) {
@@ -141,7 +141,7 @@ export function resumenPlan(lineas, modos = [], { rpnAlto = RPN_ALTO } = {}) {
   const nCompletas = filas.filter((f) => f.estado === 'completo').length;
   const cobertura = modos.map((m) => {
     const lineasDelModo = filas.filter((f) => f.modo === m).map((f) => f.indice);
-    const importante = m.rpn >= rpnAlto || m.severa;
+    const importante = m.rpn > rpnAlto || m.severa;
     return { modo: m, importante, lineas: lineasDelModo, cubierto: lineasDelModo.length > 0 };
   });
   return {
@@ -152,7 +152,7 @@ export function resumenPlan(lineas, modos = [], { rpnAlto = RPN_ALTO } = {}) {
     nIncompletas: filas.filter((f) => f.estado === 'incompleto').length,
     nReclasificar: filas.filter((f) => f.estado === 'clasificacion').length,
     nCriticas: filas.filter((f) => f.clasificacion === 'Crítica').length,
-    nRpnAlto: filas.filter((f) => finito(f.rpn) && f.rpn >= rpnAlto).length,
+    nRpnAlto: filas.filter((f) => finito(f.rpn) && f.rpn > rpnAlto).length,
     nNoLigadas: filas.filter((f) => f.refEstado === 'no-encontrada').length,
     nSinRef: filas.filter((f) => f.refEstado === 'sin-ref').length,
     cobertura,

@@ -1,7 +1,7 @@
 /**
  * Pruebas del LAB 17 (AMEF y RPN). Los valores esperados salen de la guía (M6 §4: 8·6·4 = 192, 9·2·3 = 54, 3·7·2 = 42;
  * Ejercicios 2 y 3: 7·5·6 = 210 → 7·5·2 = 70, −67 %; pregunta de reflexión: D de 3 a 1 → 18; examen: 9·2·2 = 36 contra
- * 4·8·7 = 224), de la hoja «AMEF» de la plantilla (8·5·6 = 240, 9·4·5 = 180, 5·3·8 = 120; umbrales 100 y 200) o de cuentas
+ * 4·8·7 = 224), de la hoja «AMEF» de la plantilla (8·5·6 = 240, 9·4·5 = 180, 5·3·8 = 120; mismos umbrales que la guía: 50 y 100) o de cuentas
  * hechas a mano y escritas como constantes; no del propio código.
  */
 import test from 'node:test';
@@ -22,9 +22,9 @@ const fila = (modo, s, o, d, { paso = '', efecto = '', causa = '' } = {}) => ({ 
 const prioridades = (r) => celdas0(tabla(r, 'El AMEF ordenado por RPN')).map((f) => f[8]);
 const celdas0 = (t) => t.filas.map(celdas);
 
-const ENTRADAS = ['criterio', 'dNueva', 'mejoraFila', 'modos', 'oNueva', 'sNueva'];
+const ENTRADAS = ['dNueva', 'mejoraFila', 'modos', 'oNueva', 'sNueva'];
 
-test('LAB17: los presets son válidos y fijan las seis entradas', async () => {
+test('LAB17: los presets son válidos y fijan las cinco entradas; ya no hay selector de criterio (la guía y la plantilla coinciden)', async () => {
   for (const p of ['guia', 'empaque', 'excel']) {
     const r = await lab(p);
     assert.deepEqual(r.problemas, [], `preset ${p}`);
@@ -32,6 +32,7 @@ test('LAB17: los presets son válidos y fijan las seis entradas', async () => {
     assert.deepEqual(Object.keys(preset.valores).sort(), ENTRADAS, `preset ${p} fija todas las entradas`);
   }
   const { def } = await lab('guia');
+  assert.equal(def.entradas.find((e) => e.id === 'criterio'), undefined);
   assert.equal(def.entradas.find((e) => e.id === 'modos').maxFilas, 20); // la plantilla evalúa 20 filas
   assert.equal(def.entradas.find((e) => e.id === 'mejoraFila').opciones.length, 21); // (ninguna) + filas 1 a 20
 });
@@ -82,24 +83,24 @@ test('LAB17: guía → el etiquetado es el segundo más frecuente (O = 7) pero q
   assert.equal(semaforo(r2.resultado, 'Frecuencia y riesgo'), undefined);
 });
 
-test('LAB17: plantilla Excel → 240 acción inmediata, 180 con S ≥ 9 (revisar) y 120 acción; criterio de la plantilla', async () => {
+test('LAB17: plantilla Excel → 240 y 120 piden acción; 180 con S ≥ 9 va a revisión obligatoria (y por RPN también pide acción); mismos cortes que la guía', async () => {
   const r = await lab('excel');
-  assert.equal(r.estado.criterio, 'excel');
   const t = tabla(r, 'El AMEF ordenado por RPN');
   assert.deepEqual(t.filas.map((f) => celdas(f).slice(1, 8)), [
     ['Atornillado', 'Torque bajo', 'Conector flojo', '8', '5', '6', '240'],
     ['Crimpado', 'Terminal mal crimpada', 'Circuito abierto', '9', '4', '5', '180'],
     ['Etiquetado', 'Etiqueta incorrecta', 'Mezcla de arneses', '5', '3', '8', '120'],
   ]);
-  assert.deepEqual(prioridades(r), ['Acción inmediata', 'Revisar (S≥9) · por RPN: Acción', 'Acción']);
-  assert.equal(salida(r.resultado, 'acciones').etiqueta, 'Piden acción (RPN ≥ 100)');
+  // la hoja «AMEF» de la plantilla rotula 240 y 120 «Acción requerida» y 180 (S = 9) «Revisión obligatoria»
+  assert.deepEqual(prioridades(r), ['Acción requerida', 'Revisión independiente (S ≥ 9) · por RPN: Acción requerida', 'Acción requerida']);
+  assert.equal(salida(r.resultado, 'acciones').etiqueta, 'Piden acción (RPN > 100)');
   assert.equal(texto(r, 'acciones'), '3 de 3');
-  assert.equal(nota(r, 'acciones'), '1 de acción inmediata (RPN ≥ 200)');
+  assert.equal(nota(r, 'acciones'), '0 modos por revisar (RPN de 50 a 100)');
   assert.equal(texto(r, 'severos'), '1');
-  assert.match(semaforo(r.resultado, 'Prioridad por RPN').texto, /«Torque bajo» tiene el mayor RPN \(240 = 8 × 5 × 6\): acción inmediata según la plantilla/);
+  assert.match(semaforo(r.resultado, 'Prioridad por RPN').texto, /«Torque bajo» tiene el mayor RPN \(240 = 8 × 5 × 6\): acción requerida según la guía y la plantilla/);
   // el crimpado ya pide acción por RPN (180): la severidad no se «esconde» y el aviso no lo dice
   assert.doesNotMatch(semaforo(r.resultado, 'Severidad ≥ 9').texto, /se esconde/);
-  assert.deepEqual(activas(r), ['200 o más', 'S ≥ 9, cualquier RPN']);
+  assert.deepEqual(activas(r), ['Más de 100', 'S ≥ 9, cualquier RPN']);
 });
 
 test('LAB17: guía Ej. 2 y 3 → 7 × 5 × 6 = 210; con D de 6 a 2 el RPN cae a 70 (−67 %) sin tocar la Ocurrencia', async () => {
@@ -196,21 +197,16 @@ test('LAB17: examen → 9·2·2 = 36 contra 4·8·7 = 224: el de severidad 9 que
   assert.equal(texto(r2, 'mejora'), '180 → 60');
 });
 
-test('LAB17: los umbrales de la guía (50 y 100) y de la plantilla (100 y 200) caen donde dicen; el RPN de 100 depende del criterio', async () => {
+test('LAB17: los umbrales (50 y 100, los mismos de la guía y de la plantilla) caen donde dicen; un RPN de 100 es «revisar», no «acción»', async () => {
   // 49 = 7·7·1 · 50 = 5·5·2 · 100 = 4·5·5 · 105 = 3·5·7 · 196 = 4·7·7 · 200 = 5·5·8 · 96 = 4·4·6
   const modos = [fila('49', 7, 7, 1), fila('50', 5, 5, 2), fila('100', 4, 5, 5), fila('105', 3, 5, 7), fila('96', 4, 4, 6), fila('196', 4, 7, 7), fila('200', 5, 5, 8)];
-  const guia = await lab(null, { criterio: 'guia', modos });
-  const porNombre = (r) => Object.fromEntries(celdas0(tabla(r, 'El AMEF ordenado por RPN')).map((f) => [f[2], f[8]]));
-  assert.deepEqual(porNombre(guia), {
+  const r = await lab(null, { modos });
+  const porNombre = Object.fromEntries(celdas0(tabla(r, 'El AMEF ordenado por RPN')).map((f) => [f[2], f[8]]));
+  assert.deepEqual(porNombre, {
     49: 'Bajo: monitorear', 50: 'Revisar y priorizar', 96: 'Revisar y priorizar', 100: 'Revisar y priorizar', 105: 'Acción requerida', 196: 'Acción requerida', 200: 'Acción requerida',
   });
-  const excel = await lab(null, { criterio: 'excel', modos });
-  assert.deepEqual(porNombre(excel), {
-    49: 'Monitorear', 50: 'Monitorear', 96: 'Monitorear', 100: 'Acción', 105: 'Acción', 196: 'Acción', 200: 'Acción inmediata',
-  });
-  assert.equal(texto(guia, 'acciones'), '3 de 7'); // 105, 196 y 200
-  assert.equal(texto(excel, 'acciones'), '4 de 7'); // 100, 105, 196 y 200
-  assert.equal(nota(excel, 'acciones'), '1 de acción inmediata (RPN ≥ 200)');
+  assert.equal(texto(r, 'acciones'), '3 de 7'); // 105, 196 y 200: el 200 ya no es una clase aparte
+  assert.equal(nota(r, 'acciones'), '3 modos por revisar (RPN de 50 a 100)'); // 50, 96 y 100
 });
 
 test('LAB17: el ranking ordena de mayor a menor y los empates quedan en el orden de captura; se avisa del empate', async () => {
@@ -295,10 +291,12 @@ test('LAB17: el gráfico del RPN → una traza por clase, línea en cada umbral,
   assert.equal(g.layout.yaxis.autorange, 'reversed');
   assert.ok(g.layout.xaxis.range[1] > 192 && g.layout.xaxis.range[1] >= 130);
   assert.deepEqual(g.respaldo.filas.map((f) => f.slice(0, 6)), [['1', 'Fuerza de engarzado insuficiente', '8', '6', '4', '192'], ['2', 'Conector mal asentado', '9', '2', '3', '54'], ['3', 'Etiqueta ilegible o mal ubicada', '3', '7', '2', '42']]);
-  // plantilla: las líneas van en 100 y 200
+  // la plantilla usa los mismos cortes: las líneas también van en 50 y 100 y las tres barras (240, 180 y 120) son de «acción requerida»
   const ex = grafica(await lab('excel'), 'rpn');
-  assert.deepEqual(ex.layout.shapes.map((s) => s.x0), [100, 200]);
-  assert.deepEqual(ex.datos.map((t) => t.name).slice(0, 3), ['Monitorear · menos de 100', 'Acción · 100 a 199', 'Acción inmediata · 200 o más']);
+  assert.deepEqual(ex.layout.shapes.map((s) => s.x0), [50, 100]);
+  assert.deepEqual(ex.datos.map((t) => t.name).slice(0, 3), ['Bajo · menos de 50', 'Revisar y priorizar · 50 a 100', 'Acción requerida · más de 100']);
+  assert.deepEqual(ex.datos[2].x, [240, 180, 120]);
+  assert.deepEqual(ex.datos[3].x, [180]); // el crimpado (S = 9) lleva además la marca de revisión obligatoria
   // con el simulador aparece la barra «con la mejora» justo debajo del modo que se mejora
   const em = grafica(await lab('empaque'), 'rpn');
   const mejora = em.datos.find((t) => t.name === 'Con la mejora (simulada)');
@@ -333,11 +331,12 @@ test('LAB17: el perfil muestra S, O y D de cada modo; el gráfico crece con más
 test('LAB17: el umbral y el supuesto explican la debilidad del RPN y la Prioridad de Acción (AP) sin calcularla', async () => {
   const r = await lab('guia');
   const filas = r.resultado.umbral.filas;
-  assert.equal(r.resultado.umbral.titulo, 'Cómo leer el RPN (criterio de la guía)');
+  assert.equal(r.resultado.umbral.titulo, 'Cómo leer el RPN (criterio de la guía y de la plantilla)');
   assert.deepEqual(filas.map((f) => f.rango), ['S, O y D', 'Menos de 50', '50 a 100', 'Más de 100', 'S ≥ 9, cualquier RPN', 'Prioridad de Acción (AP)']);
   assert.match(filas.at(-1).texto, /no incluye la tabla, y este laboratorio no la calcula/);
   assert.match(r.resultado.supuesto.texto, /72 = 9 × 2 × 4 = 3 × 4 × 6/);
   assert.match(r.resultado.supuesto.texto, /Severidad se califica sobre el efecto más grave/);
+  // la plantilla usa los mismos cortes: es la misma tabla con cualquier preset
   const ex = await lab('excel');
-  assert.deepEqual(ex.resultado.umbral.filas.map((f) => f.rango).slice(1, 4), ['Menos de 100', '100 a 199', '200 o más']);
+  assert.deepEqual(ex.resultado.umbral.filas.map((f) => f.rango), filas.map((f) => f.rango));
 });

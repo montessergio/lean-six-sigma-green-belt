@@ -7,7 +7,7 @@
  *   línea, como la plantilla:
  *     · «Incompleto: falta …» si una línea no tiene los ocho campos (característica, especificación, medición, muestra,
  *       frecuencia, método de control, reacción y responsable);
- *     · «Revisar clasificación (RPN alto)» si el modo de falla del AMEF al que apunta tiene RPN ≥ 100 y la línea no es Crítica
+ *     · «Revisar clasificación (RPN alto)» si el modo de falla del AMEF al que apunta tiene RPN > 100 y la línea no es Crítica
  *       ni Significativa;
  *     · «Completo» en los demás casos.
  *   Además cruza el plan con el AMEF (LAB 17): ningún modo importante (RPN alto o severidad ≥ 9) debería quedar sin una
@@ -93,12 +93,12 @@ const umbralDe = (rpnAlto) => ({
       texto: 'tiene los ocho campos: característica, especificación, técnica de medición, tamaño de muestra, frecuencia, método de control, plan de reacción y responsable (plantilla «Plan de Control»).',
     },
     {
-      rango: `RPN ≥ ${entero(rpnAlto)}`,
-      texto: 'la plantilla pide clasificar la característica como Crítica o Significativa; si queda Estándar (o sin clasificar), marca «Revisar clasificación (RPN alto)». La plantilla usa 100; la guía llama «acción requerida» a más de 100 (LAB 17).',
+      rango: `RPN > ${entero(rpnAlto)}`,
+      texto: 'la plantilla pide clasificar la característica como Crítica o Significativa; si queda Estándar (o sin clasificar), marca «Revisar clasificación (RPN alto)». Con 100 es el mismo corte de la guía y de la hoja «AMEF»: más de 100 es «acción requerida» (LAB 17).',
     },
     {
       rango: 'S ≥ 9, cualquier RPN',
-      texto: 'revisión obligatoria (LAB 17): el modo debe tener una línea que lo controle o una decisión documentada de no controlarlo. La plantilla solo mira el RPN; esta regla es una referencia didáctica.',
+      texto: 'revisión obligatoria (LAB 17): el modo debe tener una línea que lo controle o una decisión documentada de no controlarlo. La hoja «AMEF» ya marca S ≥ 9 como «Revisión obligatoria», pero la hoja «Plan de Control» solo mira el RPN; esta cobertura es una referencia didáctica.',
     },
     {
       rango: 'Plan de reacción',
@@ -203,7 +203,7 @@ export default function lab24(ctx = {}) {
       },
       {
         id: 'rpnAlto', tipo: 'numero', etiqueta: 'RPN que se considera alto', valor: RPN_ALTO, min: 1, max: 1000, ancho: '90px',
-        ayuda: 'La plantilla usa 100 («Con RPN ≥ 100 en el AMEF»). Cámbialo para ver cuántas líneas dependen del umbral.',
+        ayuda: 'La plantilla usa 100 («Con RPN > 100 en el AMEF»), el mismo corte de «acción requerida» de la guía. Un RPN es alto si es mayor que este valor. Cámbialo para ver cuántas líneas dependen del umbral.',
       },
     ],
     presets,
@@ -252,7 +252,7 @@ export default function lab24(ctx = {}) {
           nota: `${pct(r.pctCompleto, 0)}${notaCompletas.length ? ` · ${notaCompletas.join(' · ')}` : ''}`,
         },
         { id: 'criticas', etiqueta: 'Características críticas', valor: entero(r.nCriticas), color: 'azul', nota: 'clasificadas como Crítica' },
-        { id: 'rpn-alto', etiqueta: `Con RPN ≥ ${entero(rpnAlto)} en el AMEF`, valor: entero(r.nRpnAlto), color: r.nRpnAlto ? 'coral' : undefined, nota: r.nRpnAlto ? 'líneas ligadas a un modo de riesgo alto' : 'ninguna línea apunta a un modo de riesgo alto' },
+        { id: 'rpn-alto', etiqueta: `Con RPN > ${entero(rpnAlto)} en el AMEF`, valor: entero(r.nRpnAlto), color: r.nRpnAlto ? 'coral' : undefined, nota: r.nRpnAlto ? 'líneas ligadas a un modo de riesgo alto' : 'ninguna línea apunta a un modo de riesgo alto' },
         {
           id: 'sin-ligar', etiqueta: 'Sin ligar al AMEF', valor: entero(r.nSinRef + r.nNoLigadas), color: r.nSinRef + r.nNoLigadas ? 'ambar' : undefined,
           nota: `${entero(r.nSinRef)} sin referencia · ${entero(r.nNoLigadas)} con un nombre que no está en el AMEF`,
@@ -282,10 +282,10 @@ export default function lab24(ctx = {}) {
       if (porClasificar.length) {
         semaforos.push({
           nombre: 'Clasificación', estado: 'atencion',
-          texto: `${listaCitada(porClasificar.map((f) => `${nombreDe(f)} (RPN ${entero(f.rpn)})`))}: el AMEF ${porClasificar.length === 1 ? 'la ubica' : 'las ubica'} en RPN ≥ ${entero(rpnAlto)} pero ${porClasificar.length === 1 ? 'no está clasificada' : 'no están clasificadas'} como Crítica ni Significativa. Decide su clasificación (plantilla «Plan de Control»).`,
+          texto: `${listaCitada(porClasificar.map((f) => `${nombreDe(f)} (RPN ${entero(f.rpn)})`))}: el AMEF ${porClasificar.length === 1 ? 'la ubica' : 'las ubica'} en RPN > ${entero(rpnAlto)} pero ${porClasificar.length === 1 ? 'no está clasificada' : 'no están clasificadas'} como Crítica ni Significativa. Decide su clasificación (plantilla «Plan de Control»).`,
         });
       } else if (r.nRpnAlto) {
-        semaforos.push({ nombre: 'Clasificación', estado: 'cumple', texto: `Las ${plural(r.nRpnAlto, 'línea')} con RPN ≥ ${entero(rpnAlto)} están clasificadas como Crítica o Significativa.` });
+        semaforos.push({ nombre: 'Clasificación', estado: 'cumple', texto: `Las ${plural(r.nRpnAlto, 'línea')} con RPN > ${entero(rpnAlto)} están clasificadas como Crítica o Significativa.` });
       }
 
       if (!modos.length) {
@@ -310,14 +310,14 @@ export default function lab24(ctx = {}) {
         }
 
         if (r.sinControl.length) {
-          const hayRpnAlto = r.sinControl.some((c) => c.modo.rpn >= rpnAlto);
+          const hayRpnAlto = r.sinControl.some((c) => c.modo.rpn > rpnAlto);
           const lista = listaCitada(r.sinControl.map((c) => `«${c.modo.modo}» (RPN ${entero(c.modo.rpn)}, S = ${c.modo.s})`));
           semaforos.push({
             nombre: 'Cobertura del AMEF', estado: hayRpnAlto ? 'critico' : 'atencion',
             texto: `${plural(r.sinControl.length, 'modo importante', 'modos importantes')} sin línea en el plan: ${lista}. Si ${r.sinControl.length === 1 ? 'queda' : 'quedan'} fuera del alcance del proyecto, déjalo documentado con un dueño y una fecha; si no, agrega su control.`,
           });
         } else {
-          semaforos.push({ nombre: 'Cobertura del AMEF', estado: 'cumple', texto: `Los modos con RPN ≥ ${entero(rpnAlto)} o severidad ≥ 9 tienen al menos una línea de control.` });
+          semaforos.push({ nombre: 'Cobertura del AMEF', estado: 'cumple', texto: `Los modos con RPN > ${entero(rpnAlto)} o severidad ≥ 9 tienen al menos una línea de control.` });
         }
       }
 
@@ -385,7 +385,7 @@ export default function lab24(ctx = {}) {
             { texto: Number.isFinite(f.rpn) ? entero(f.rpn) : '—', num: true, formula: true }, { estado: estadoChip[f.estado], texto: f.estadoTexto },
           ]),
           resaltar: lineas.map((f, i) => (f.estado === 'completo' ? -1 : i)).filter((i) => i >= 0),
-          pie: `Se revisan los ocho campos obligatorios y, si la línea apunta a un modo con RPN ≥ ${entero(rpnAlto)}, su clasificación. Resaltadas: las líneas que piden atención.`,
+          pie: `Se revisan los ocho campos obligatorios y, si la línea apunta a un modo con RPN > ${entero(rpnAlto)}, su clasificación. Resaltadas: las líneas que piden atención.`,
         },
       ];
       if (modos.length) {
@@ -394,11 +394,11 @@ export default function lab24(ctx = {}) {
           columnas: ['Modo de falla', { t: 'S', num: true }, { t: 'RPN', num: true }, 'Importante', 'Líneas que lo controlan', 'Estado'],
           filas: [...r.cobertura].sort((a, b) => b.modo.rpn - a.modo.rpn || a.modo.indice - b.modo.indice).map((c) => [
             c.modo.modo, { texto: String(c.modo.s), num: true }, { texto: entero(c.modo.rpn), num: true, formula: true },
-            c.importante ? (c.modo.rpn >= rpnAlto && c.modo.severa ? `RPN ≥ ${entero(rpnAlto)} y S ≥ 9` : c.modo.severa ? 'S ≥ 9' : `RPN ≥ ${entero(rpnAlto)}`) : 'no',
+            c.importante ? (c.modo.rpn > rpnAlto && c.modo.severa ? `RPN > ${entero(rpnAlto)} y S ≥ 9` : c.modo.severa ? 'S ≥ 9' : `RPN > ${entero(rpnAlto)}`) : 'no',
             c.lineas.length ? c.lineas.map((n) => `fila ${n}`).join(', ') : 'ninguna',
-            c.cubierto ? { estado: 'cumple', texto: 'Con control' } : c.importante ? { estado: c.modo.rpn >= rpnAlto ? 'critico' : 'atencion', texto: 'Sin control' } : { estado: 'informativo', texto: 'Sin línea' },
+            c.cubierto ? { estado: 'cumple', texto: 'Con control' } : c.importante ? { estado: c.modo.rpn > rpnAlto ? 'critico' : 'atencion', texto: 'Sin control' } : { estado: 'informativo', texto: 'Sin línea' },
           ]),
-          pie: `Un modo es importante si su RPN es ≥ ${entero(rpnAlto)} (plantilla) o su severidad es ≥ 9 (revisión obligatoria, LAB 17). Una línea cubre un modo cuando su «Ref. AMEF» lleva su nombre.`,
+          pie: `Un modo es importante si su RPN es mayor que ${entero(rpnAlto)} (plantilla) o su severidad es ≥ 9 (revisión obligatoria, LAB 17). Una línea cubre un modo cuando su «Ref. AMEF» lleva su nombre.`,
         });
       }
 

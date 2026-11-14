@@ -58,7 +58,7 @@ test('modosAmef: RPN = S × O × D, severidad ≥ 9, y descarta lo que no sea un
   assert.deepEqual(modosAmef(undefined), { modos: [], descartadas: 0, repetidos: 0 });
 });
 
-test('resumenPlan: la hoja «Plan de Control» → 5 líneas completas (100 %), 3 críticas, 4 con RPN ≥ 100 y 0 sin ligar', () => {
+test('resumenPlan: la hoja «Plan de Control» → 5 líneas completas (100 %), 3 críticas, 4 con RPN > 100 y 0 sin ligar', () => {
   const { modos } = modosAmef(AMEF_EXCEL);
   const r = resumenPlan(PLAN_EXCEL, modos);
   assert.equal(r.nLineas, 5);
@@ -128,6 +128,17 @@ test('resumenPlan: la referencia al AMEF no distingue acentos ni mayúsculas, y 
   assert.equal(r.nSinRef, 0);
   assert.ok(Number.isNaN(r.lineas[1].rpn));
   assert.equal(r.nRpnAlto, 2);
+});
+
+test('resumenPlan: un RPN alto es «mayor que» el umbral, como la hoja (O10>100): el RPN de exactamente 100 no pide reclasificar', () => {
+  // 100 = 4·5·5 · 105 = 3·5·7
+  const { modos } = modosAmef([{ modo: 'Cien', s: 4, o: 5, d: 5 }, { modo: 'Ciento cinco', s: 3, o: 5, d: 7 }]);
+  const r = resumenPlan([L('Línea de cien', 'Estándar', 'Cien'), L('Línea de ciento cinco', 'Estándar', 'Ciento cinco')], modos);
+  assert.deepEqual(r.lineas.map((f) => [f.rpn, f.estado]), [[100, 'completo'], [105, 'clasificacion']]);
+  assert.equal(r.nRpnAlto, 1);
+  assert.equal(r.nReclasificar, 1);
+  assert.deepEqual(r.cobertura.map((c) => c.importante), [false, true]); // la cobertura usa el mismo corte
+  assert.equal(resumenPlan([L('Línea de cien', 'Estándar', 'Cien')], modos, { rpnAlto: 99 }).nReclasificar, 1);
 });
 
 test('resumenPlan: el umbral de RPN alto se puede mover (la plantilla usa 100; con 130 el RPN 120 deja de pedir clasificación)', () => {

@@ -118,7 +118,7 @@ Los **ids de entrada y de presets** de esta tabla son el contrato con el conteni
 | 14 | `lab14-hoja-verificacion.js` | M4 | hoja de verificación de conteo por estrato (turno, máquina…), concentración y DPMO |
 | 15 | `lab15-pareto.js` | M6 | diagrama de Pareto: frecuencia, porcentaje acumulado, «pocas vitales» con línea de corte y «Otros» al final |
 | 16 | `lab16-ishikawa-porques.js` | M6 | Ishikawa (6M) con votos y 5 Porqués con evidencia, causa raíz, prueba inversa y contramedida |
-| 17 | `lab17-amef-rpn.js` | M6 | AMEF: RPN = S × O × D con el criterio de la guía o el de la plantilla, severidad ≥ 9 y simulador de mejora |
+| 17 | `lab17-amef-rpn.js` | M6 | AMEF: RPN = S × O × D con los cortes de la guía y de la plantilla (50 y 100), severidad ≥ 9 y simulador de mejora |
 | 18 | `lab18-anova.js` | M7 | ANOVA de un factor (hasta seis grupos): F, p, η², Tukey–Kramer o LSD y diagnóstico de residuos |
 | 19 | `lab19-regresion-chi-ic.js` | M7 | selector de herramienta: correlación y regresión lineal, chi-cuadrada de independencia o intervalo de confianza de una media |
 | 20 | `lab20-vsm.js` | M8 | mapa de flujo de valor: lead time, valor agregado, esperas, PCE, etapa más lenta y estado futuro; con inventarios, takt, RTY e inventario en proceso |
@@ -232,7 +232,7 @@ Entradas: `unidad`, `lsl`, `usl` (uno puede quedar vacío: especificación unila
 `nResumen` (tamaño de la muestra del resumen), `datos` (si se capturan, de ellos salen x̄ y s), `rBarra` y `nSubgrupo` (σ dentro =
 R̄ ÷ d2, para Cp y Cpk), `sigmaDentro` (σ de corto plazo dada) y `grr` (%GRR del LAB 12, opcional). Cp y Cpk usan σ dentro;
 Pp y Ppk, la σ global. Presets: `guia` (torque: Cp **1.47**, Cpk **1.42**), `ej2` (Cp 1.39, Cpk 0.97), `ej4` (límites 195 y 205,
-σ 1.5, media 202: Cp 1.11, Cpk 0.67) y `excel` (50 fuerzas de engarzado: Cpk 1.58, Ppk 1.42, 10.27 PPM). Salidas: media, σ global, σ dentro, n, Cp, Cpk, Pp, Ppk, PPM fuera de especificación y observaciones fuera (según los datos capturados). Semáforos: Cpk y Ppk (cortes 1.00 / 1.33 / 1.67 / 2.00 de la tabla de la guía), diagnóstico entre centrado y variación, variación de largo plazo, observaciones (n < 30: atención), forma de los datos y sistema de medición (con %GRR).
+σ 1.5, media 202: Cp 1.11, Cpk 0.67) y `excel` (50 fuerzas de engarzado: Cpk 1.58, Ppk 1.42, 10.27 PPM). Salidas: media, σ global, σ dentro, n, Cp, Cpk, Pp, Ppk, PPM fuera de especificación y observaciones fuera (según los datos capturados). Semáforos: Cpk y Ppk (cortes 1.00 / 1.33 / 1.67 / 2.00 de la tabla de la guía, que la hoja «Cp-Cpk» de la plantilla lee igual), diagnóstico entre centrado y variación, variación de largo plazo, observaciones (n < 30: atención), forma de los datos y sistema de medición (con %GRR).
 Gráficas: `distribucion` (histograma o campana con límites) e `indices`.
 
 ### LAB 14 · Hoja de verificación (`lab14-hoja-verificacion.js`)
@@ -270,11 +270,13 @@ Plotly): `ishikawa` y `porques`; tabla «Resumen por categoría». Supuesto: nin
 se verifica con datos.
 
 ### LAB 17 · AMEF y RPN (`lab17-amef-rpn.js`)
-Entradas: `criterio` (`guia|excel`), `modos` (tabla: `paso`, `modo`, `efecto`, `causa` texto y `s`, `o`, `d` número de 1 a 10;
+Entradas: `modos` (tabla: `paso`, `modo`, `efecto`, `causa` texto y `s`, `o`, `d` número de 1 a 10;
 hasta 20 filas) y el simulador de mejora: `mejoraFila` (`1`…`20` o vacío) con `sNueva`, `oNueva` y `dNueva`. Presets: `guia` (M6 §4:
 tres modos, RPN **192 · 54 · 42**), `empaque` (Ejercicios 2 y 3: sellado de bolsas, **210 → 70**) y `excel` (plantilla: **240 ·
-180 con S ≥ 9 · 120**). RPN = S × O × D (1 a 1,000). Los dos criterios de prioridad no coinciden y se conservan ambos: guía
-(< 50 bajo, 50–100 revisar, > 100 acción) y plantilla (< 100 monitorear, 100–199 acción, ≥ 200 acción inmediata). Salidas: modos
+180 con S ≥ 9 · 120**). RPN = S × O × D (1 a 1,000). Un solo criterio de prioridad, el mismo de la guía y de la hoja «AMEF» de la
+plantilla: < 50 monitorear, 50–100 revisar y priorizar, > 100 acción requerida (un RPN de exactamente 100 es «revisar»), y S ≥ 9
+exige revisión obligatoria sin importar el RPN. Antes la plantilla usaba 100 y 200 y el laboratorio tenía un selector `criterio`
+con ambos; al alinear la plantilla con la guía el selector se retiró. Salidas: modos
 evaluados, RPN máximo, modos que piden acción, modos con S ≥ 9 y, con la mejora, RPN antes → después. Semáforos: prioridad por
 RPN, **severidad ≥ 9 (se revisa sin importar el RPN)**, frecuencia y riesgo, mejora simulada. Gráficas: `rpn` y `perfil`. Tablas:
 «El AMEF ordenado por RPN» y «¿Y si mejoramos?». No calcula la Prioridad de Acción (AP) del manual AIAG-VDA 2019: la guía
@@ -381,21 +383,22 @@ la variación» (solo balanceado). Semáforos: «Efecto de A», «Efecto de B»,
 Entradas: `amef` (tabla de 1 a 20 filas `{modo, s, o, d}`: el AMEF resumido, como en el LAB 17), `plan` (tabla de 1 a 20 filas `{op,
 caracteristica, tipo, clasificacion, especificacion, medicion, muestra, frecuencia, metodo, reaccion, responsable, ref}`; `tipo` =
 `Producto|Proceso`, `clasificacion` = `Crítica|Significativa|Estándar` y `ref` = el nombre del modo del AMEF que la línea previene o
-detecta, sin importar acentos ni mayúsculas) y `rpnAlto` (1 a 1,000; 100 por omisión). Una línea está **completa** si tiene los ocho
+detecta, sin importar acentos ni mayúsculas) y `rpnAlto` (1 a 1,000; 100 por omisión; un RPN es alto si es **mayor que** `rpnAlto`, como
+en la hoja). Una línea está **completa** si tiene los ocho
 campos (característica, especificación, técnica de medición, muestra, frecuencia, método de control, plan de reacción y responsable);
-queda en **«Revisar clasificación (RPN alto)»** si el modo que cita tiene RPN ≥ `rpnAlto` y no está clasificada como Crítica ni
-Significativa. Un modo es **importante** si su RPN ≥ `rpnAlto` o su severidad ≥ 9, y queda «sin control» si ninguna línea lo cita. El plan de
+queda en **«Revisar clasificación (RPN alto)»** si el modo que cita tiene RPN > `rpnAlto` y no está clasificada como Crítica ni
+Significativa. Un modo es **importante** si su RPN > `rpnAlto` o su severidad ≥ 9, y queda «sin control» si ninguna línea lo cita. El plan de
 reacción se revisa por palabras clave («desechar la pieza y seguir produciendo»); solo orienta. Presets: `guia` (M10 §4: cuatro líneas con
 el método y la frecuencia separados y el AMEF de la guía con RPN 192 · 54 · 42: **1 de 4** completa = 25 %, tres por clasificar y el
 **conector mal asentado** (S = 9, RPN 54) sin control), `excel` (plantilla «Plan de Control»: cinco líneas, **5 de 5 = 100 %**, tres críticas
-y cuatro con RPN ≥ 100; el etiquetado, RPN 120, ya viene como Significativa: al ponerlo como Estándar pasa a «Revisar clasificación (RPN alto)») y `corregir-olvidar` (la guía con la
+y cuatro con RPN > 100; el etiquetado, RPN 120, ya viene como Significativa: al ponerlo como Estándar pasa a «Revisar clasificación (RPN alto)») y `corregir-olvidar` (la guía con la
 reacción del poka-yoke reducida a «desechar la pieza mala y seguir produciendo»). Salidas: `lineas`, `completas`, `criticas`, `rpn-alto`,
 `sin-ligar` y `sin-control`. Tablas: «El plan, línea por línea» y «Cobertura del AMEF». Semáforos: «Completitud», «Clasificación», «Vínculo
 con el AMEF» (o «Líneas sin modo de falla»), «Cobertura del AMEF» (crítico si queda sin control un modo con RPN alto) y «Plan de reacción».
 Gráfica: `cobertura` (RPN de cada modo, con los que tienen línea de control y los importantes que no). **Diferencias:** la guía junta el
 método y la frecuencia en una columna (aquí van separados, con el mismo contenido) y no clasifica las características ni las liga al AMEF;
-la plantilla usa RPN ≥ 100 mientras la guía llama «acción requerida» a más de 100; la regla de severidad ≥ 9 es una referencia didáctica
-del LAB 17 que la plantilla no aplica. Un plan «completo» puede ser un mal plan: el laboratorio no sabe si la especificación o la frecuencia son
+la hoja «Plan de Control» usa el mismo corte que la guía y el AMEF (RPN > 100 = «acción requerida»); en cambio su revisión de la
+clasificación solo mira el RPN: la regla de severidad ≥ 9 es una referencia didáctica del LAB 17 que esa hoja no aplica. Un plan «completo» puede ser un mal plan: el laboratorio no sabe si la especificación o la frecuencia son
 las adecuadas.
 
 ### LAB 25 · Carta de control X̄-R (`lab25-carta-xr.js`)
@@ -465,7 +468,7 @@ Estos ids son fijos; puedes **añadir** entradas, nunca renombrar ni quitar esta
 | 14 | `estrato` (`Turno`\|`Máquina`\|`Operador`\|`Proveedor`) · `numEstratos` (`"2"`…`"5"`) · `categorias` = filas `{categoria, e1, e2, e3, e4, e5}` · `unidades` · `oportunidades` |
 | 15 | `unidad` · `categorias` = filas `{categoria, frecuencia}` · `corte` (50 a 99) |
 | 16 | `efecto` · `causas` = filas `{categoria, causa, votos}` (`categoria`: una de las 6M) · `problema` · `cadena` = filas `{respuesta, evidencia, verificada}` (`Sí`\|`No`) · `causaRaiz` · `categoriaRaiz` · `pruebaInversa` (`Sí`\|`No`\|`No sé`) · `contramedida` · `responsable` · `fecha` |
-| 17 | `criterio` (`guia`\|`excel`) · `modos` = filas `{paso, modo, efecto, causa, s, o, d}` · `mejoraFila` (`"1"`…`"20"` o vacío) · `sNueva` · `oNueva` · `dNueva` |
+| 17 | `modos` = filas `{paso, modo, efecto, causa, s, o, d}` · `mejoraFila` (`"1"`…`"20"` o vacío) · `sNueva` · `oNueva` · `dNueva` |
 | 18 | `unidad` · `nombre1`…`nombre6` · `datos1`…`datos6` number[] · `alfa` · `comparacion` (`tukey`\|`lsd`) |
 | 19 | `herramienta` (`regresion`\|`chi`\|`ic`) · `alfa` · regresión: `nombreX` · `unidadX` · `nombreY` · `unidadY` · `datosX` number[] · `datosY` number[] · `xPred` · `yObjetivo` · chi: `numCols` (`"2"`…`"5"`) · `nombresCols` (nombres separados por comas) · `observadas` = filas `{categoria, c1, c2, c3, c4, c5}` · IC: `icN` · `icMedia` · `icS` · `icUnidad` |
 | 20 | `etapas` = filas `{etapa, tc, clase, inv, espera, fty}` (`clase`: `VA`\|`SVA`\|`Desperdicio`; `fty` en %) · `demanda` · `disponible` · `mejoraFila` (`""`\|`"1"`…`"12"`) · `esperaNueva` |

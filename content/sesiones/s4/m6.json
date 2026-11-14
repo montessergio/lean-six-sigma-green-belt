@@ -438,7 +438,6 @@
           "lab": "lab17",
           "texto": "Abrir LAB 17 con los tres modos de falla →",
           "valores": {
-            "criterio": "guia",
             "modos": [
               {
                 "paso": "Engarzado de terminales",
@@ -507,7 +506,6 @@
           "lab": "lab17",
           "texto": "Abrir LAB 17 con el sellado de bolsas →",
           "valores": {
-            "criterio": "guia",
             "modos": [
               {
                 "paso": "Sellado de bolsas",
@@ -586,7 +584,6 @@
               "lab": "lab17",
               "numeroLab": "17",
               "valores": {
-                "criterio": "guia",
                 "modos": [
                   {
                     "paso": "Sellado de bolsas",
@@ -626,7 +623,6 @@
               "lab": "lab17",
               "numeroLab": "17",
               "valores": {
-                "criterio": "guia",
                 "modos": [
                   {
                     "paso": "Sellado de bolsas",
@@ -682,7 +678,6 @@
               "lab": "lab17",
               "numeroLab": "17",
               "valores": {
-                "criterio": "guia",
                 "modos": [{"paso": "Proceso", "modo": "Modo de falla", "efecto": "Efecto", "causa": "", "s": 7, "o": 4, "d": 6}],
                 "mejoraFila": "1",
                 "sNueva": null,
