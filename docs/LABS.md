@@ -302,7 +302,7 @@ de confianza sigue a α. **Regresión:** `nombreX`, `unidadX`, `nombreY`, `unida
 pares), `xPred` (valor de X a predecir) y `yObjetivo` (valor de Y del que se quiere despejar X). **Chi-cuadrada:** `numCols`
 (`2`…`5`), `nombresCols` (texto, nombres separados por comas) y `observadas` (tabla: `categoria` y `c1`…`c5`; las filas y columnas
 sin conteos se ignoran). **Intervalo de confianza de una media:** `icN`, `icMedia`, `icS` y `icUnidad`. Presets: `reg-plantilla`
-(plantilla: 12 pares de fuerza y resistencia, r = −0.994), `reg-curva` (Y = X², r = 0 con una relación perfecta), `chi-guia` (M7 §5:
+(plantilla y guía M7: 12 pares de fuerza y resistencia, r = −0.994, R² = 0.988), `reg-curva` (Y = X², r = 0 con una relación perfecta), `chi-guia` (M7 §5:
 2, 2 y 6 fallas en 5,333, 5,333 y 5,334 arneses, 16,000 en total, χ² = **3.20**, gl 2, p = 0.2018), `chi-plantilla` (900 unidades, χ² = 13.09),
 `chi-torque` (derivado del LAB 14: torque contra el resto), `chi-2x2` (derivado: turnos 1 y 3 en 2 × 2, con Yates y Fisher),
 `ic-torque` (M7 §1: diez torques del M5, IC 95 % de **1.334 a 1.376** con z) e `ic-examen` (n = 16, x̄ = 50, s = 8). Salidas

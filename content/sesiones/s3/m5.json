@@ -334,7 +334,7 @@
             { "valor": "1.42", "etiqueta": "Cpk del torque", "nota": "capaz", "color": "teal" }
           ]
         },
-        { "tipo": "texto", "texto": "El torque se mide con un sistema confiable y el proceso es capaz. De los 3 defectos que sustentan los 300 DPMO, solo 1 es de torque (los otros dos son de continuidad y etiquetado): la búsqueda de causa raíz del módulo 6 probablemente deba concentrarse en las verificaciones pasa / no pasa (con tan pocos defectos es una pista, no una prueba)." },
+        { "tipo": "texto", "texto": "El torque se mide con un sistema confiable y el proceso es capaz. Si el torque en sí no es la fuente principal de los 3 defectos que sustentan los 300 DPMO (repartidos entre las cinco verificaciones de la línea), la búsqueda de causa raíz del módulo 6 probablemente deba concentrarse en las verificaciones pasa / no pasa —continuidad, etiquetado o ruteo— más que en el torque (con tan pocos defectos es una pista, no una prueba)." },
         { "tipo": "nota", "texto": "El orden importa: se valida la medición antes de calcular la capacidad. Un %GRR alto haría poco confiable incluso un Cpk que «se ve bien»." }
       ]
     },

@@ -183,7 +183,7 @@ test('LAB19 regresión: predicción, intervalo de la recta, intervalo de predicc
   assert.equal(cota.estado, 'cumple');
   assert.match(cota.texto, /dentro del rango observado \(160\.00 a 185\.00 N\)/);
 
-  // la guía pide Y = 1.2 mΩ: X = 172.0934 con la plantilla (la guía, con su propia ecuación, redondea a 173 N); con 1.5 mΩ: 168.5235
+  // la guía pide Y = 1.2 mΩ: X = 172.0934 con los 12 pares (la guía lo redondea hacia arriba a 173 N); con 1.5 mΩ: 168.5235
   assert.equal(texto(await lab('reg-plantilla', { yObjetivo: 1.5 }), 'xobj'), '168.52 N');
   // los extremos del rango: Ŷ(160) = 2.21628 y Ŷ(185) = 0.11538
   assert.equal(texto(await lab('reg-plantilla', { xPred: 160 }), 'pred'), '2.216 mΩ');

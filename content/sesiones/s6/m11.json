@@ -98,7 +98,7 @@
             {"valor": "40 %", "etiqueta": "Continuidad eléctrica", "nota": "de los defectos del Pareto", "color": "azul"},
             {"valor": "192", "etiqueta": "RPN más alto", "nota": "de tres modos de falla", "color": "ambar"},
             {"valor": "p < 0.001", "etiqueta": "ANOVA entre turnos", "nota": "el turno 3 opera con menos fuerza", "color": "teal"},
-            {"valor": "−0.088 mΩ", "etiqueta": "Por cada newton", "nota": "regresión: más fuerza, menos resistencia", "color": "verde"}
+            {"valor": "−0.084 mΩ", "etiqueta": "Por cada newton", "nota": "regresión: más fuerza, menos resistencia", "color": "verde"}
           ]
         },
         {

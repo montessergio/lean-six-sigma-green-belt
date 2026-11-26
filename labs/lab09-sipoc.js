@@ -19,7 +19,7 @@ const SIPOC_LIBRO = {
   filas: [
     { proveedor: 'Proveedor de terminales y conectores', entrada: 'Cable, terminales, conectores', paso: 'Corte y pelado', salida: 'Arnés terminado y etiquetado', cliente: 'Montaje final del vehículo (interno)', requisito: '' },
     { proveedor: 'Proveedor de cable', entrada: 'Plano de ruteo', paso: 'Engarzado de terminales', salida: 'Registro de inspección', cliente: 'Operador ferroviario (externo)', requisito: '' },
-    { proveedor: '', entrada: 'Instrucción de trabajo', paso: 'Ensamble de conectores', salida: '', cliente: '', requisito: '' },
+    { proveedor: 'Ingeniería de manufactura (plano de ruteo e instrucción de trabajo)', entrada: 'Instrucción de trabajo', paso: 'Ensamble de conectores', salida: '', cliente: '', requisito: '' },
     { proveedor: '', entrada: '', paso: 'Ruteo y amarre', salida: '', cliente: '', requisito: '' },
     { proveedor: '', entrada: '', paso: 'Inspección final', salida: '', cliente: '', requisito: '' },
   ],

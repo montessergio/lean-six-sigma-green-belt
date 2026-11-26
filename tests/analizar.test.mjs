@@ -460,12 +460,12 @@ test('Regresión: 12 pares de la plantilla Excel → Y = 15.662 − 0.0840 X, r 
   assert.equal(A.xParaY(r, 1.2).x.toFixed(1), '172.1');
 });
 
-test('Regresión: la ecuación publicada en la guía (16.37 − 0.088 F) da 0.97 mΩ a 175 N, 0.53 a 180 N y −0.35 a 190 N', () => {
-  const ecuacion = (f) => 16.37 - 0.088 * f;
-  assert.equal(ecuacion(175).toFixed(2), '0.97');
-  assert.equal(ecuacion(180).toFixed(2), '0.53');
-  assert.equal(ecuacion(190).toFixed(2), '-0.35');
-  assert.equal(((16.37 - 1.2) / 0.088).toFixed(1), '172.4'); // «al menos 173 N» (se redondea hacia arriba)
+test('Regresión: la ecuación publicada en la guía (15.66 − 0.084 F) da 0.96 mΩ a 175 N, 0.54 a 180 N y −0.30 a 190 N', () => {
+  const ecuacion = (f) => 15.66 - 0.084 * f;
+  assert.equal(ecuacion(175).toFixed(2), '0.96');
+  assert.equal(ecuacion(180).toFixed(2), '0.54');
+  assert.equal(ecuacion(190).toFixed(2), '-0.30');
+  assert.equal(((15.66 - 1.2) / 0.084).toFixed(1), '172.1'); // «al menos 173 N» (se redondea hacia arriba)
 });
 
 test('Regresión: ajuste perfecto, Y constante, X constante, largos distintos y pocos pares', () => {

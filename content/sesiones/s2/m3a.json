@@ -33,14 +33,14 @@
           "figura": "sipoc",
           "anchoMax": "1000px",
           "params": {
-            "proveedores": ["Proveedor de terminales y conectores", "Proveedor de cable"],
+            "proveedores": ["Proveedor de terminales y conectores", "Proveedor de cable", "Ingeniería de manufactura (plano de ruteo e instrucción de trabajo)"],
             "entradas": ["Cable, terminales, conectores", "Plano de ruteo", "Instrucción de trabajo"],
             "pasos": ["Corte y pelado", "Engarzado de terminales", "Ensamble de conectores", "Ruteo y amarre", "Inspección final"],
             "salidas": ["Arnés terminado y etiquetado", "Registro de inspección"],
             "clientes": ["Montaje final del vehículo (interno)", "Operador ferroviario (externo)"]
           }
         },
-        { "tipo": "texto", "texto": "Observa que la guía no nombra un proveedor para el plano de ruteo ni para la instrucción de trabajo: ¿quién los suministra?" , "tenue": true },
+        { "tipo": "texto", "texto": "Ingeniería de manufactura es el proveedor del plano de ruteo y de la instrucción de trabajo: en un SIPOC toda entrada necesita quién la suministre, aunque sea un área interna." , "tenue": true },
         {
           "tipo": "abrirLab",
           "lab": "lab09",
@@ -52,7 +52,7 @@
             "filas": [
               { "proveedor": "Proveedor de terminales y conectores", "entrada": "Cable, terminales, conectores", "paso": "Corte y pelado", "salida": "Arnés terminado y etiquetado", "cliente": "Montaje final del vehículo (interno)", "requisito": "" },
               { "proveedor": "Proveedor de cable", "entrada": "Plano de ruteo", "paso": "Engarzado de terminales", "salida": "Registro de inspección", "cliente": "Operador ferroviario (externo)", "requisito": "" },
-              { "proveedor": "", "entrada": "Instrucción de trabajo", "paso": "Ensamble de conectores", "salida": "", "cliente": "", "requisito": "" },
+              { "proveedor": "Ingeniería de manufactura (plano de ruteo e instrucción de trabajo)", "entrada": "Instrucción de trabajo", "paso": "Ensamble de conectores", "salida": "", "cliente": "", "requisito": "" },
               { "proveedor": "", "entrada": "", "paso": "Ruteo y amarre", "salida": "", "cliente": "", "requisito": "" },
               { "proveedor": "", "entrada": "", "paso": "Inspección final", "salida": "", "cliente": "", "requisito": "" }
             ]

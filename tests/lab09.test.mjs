@@ -11,18 +11,18 @@ test('LAB09: todos los presets son válidos', async () => {
   for (const p of ['libro', 'excel']) assert.deepEqual((await ejecutar(ARCHIVO, p)).problemas, [], `preset ${p}`);
 });
 
-test('LAB09: guía M3A §1 → cinco pasos; faltan el proveedor de una entrada y los requisitos', async () => {
+test('LAB09: guía M3A §1 → cinco pasos, tres proveedores para tres entradas; faltan los requisitos', async () => {
   const r = await ejecutar(ARCHIVO, 'libro');
-  assert.deepEqual(['n-proveedores', 'n-entradas', 'n-pasos', 'n-salidas', 'n-clientes', 'n-requisitos'].map((id) => val(r, id)), [2, 3, 5, 2, 2, 0]);
+  assert.deepEqual(['n-proveedores', 'n-entradas', 'n-pasos', 'n-salidas', 'n-clientes', 'n-requisitos'].map((id) => val(r, id)), [3, 3, 5, 2, 2, 0]);
   assert.equal(estado(r, 'Pasos del proceso'), 'cumple');
   assert.equal(estado(r, 'Nombre, inicio y fin'), 'cumple');
   assert.match(semaforo(r.resultado, 'Nombre, inicio y fin').texto, /Primer paso: «Corte y pelado»; último: «Inspección final»/);
-  assert.equal(estado(r, 'Entradas y proveedores'), 'informativo');
+  assert.equal(estado(r, 'Entradas y proveedores'), 'cumple');
   assert.equal(estado(r, 'Salidas y clientes'), 'cumple');
   assert.equal(estado(r, 'Requisitos del cliente'), 'atencion');
   const f = r.resultado.figuras[0];
   assert.equal(f.figura, 'sipoc');
-  assert.deepEqual([f.params.proveedores, f.params.entradas, f.params.pasos, f.params.salidas, f.params.clientes].map((l) => l.length), [2, 3, 5, 2, 2]);
+  assert.deepEqual([f.params.proveedores, f.params.entradas, f.params.pasos, f.params.salidas, f.params.clientes].map((l) => l.length), [3, 3, 5, 2, 2]);
   assert.equal(f.params.pasos[0], 'Corte y pelado');
 });
 

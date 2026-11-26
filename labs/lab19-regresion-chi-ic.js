@@ -21,7 +21,7 @@
  * intervalos de la recta y de predicción, gráficas de residuos, la prueba exacta de Fisher en 2 × 2, los residuos
  * estandarizados y las tasas con intervalo de Wilson.
  *
- * Presets: la plantilla (12 pares; la guía publica su recta a partir de diez pares que solo aparecen en una figura), una
+ * Presets: la plantilla (12 pares, los mismos que usa la guía M7 §3 y §4), una
  * relación curva inventada (r = 0), la chi-cuadrada de la guía (2, 2 y 6 fallas en 5,333, 5,333 y 5,334 arneses), la de la
  * plantilla, dos derivados (torque contra el resto, tomado del LAB 14, y turnos 1 y 3 de la guía en 2 × 2) y el torque del
  * Módulo 5 y el ejemplo del examen para el intervalo de confianza.
@@ -35,7 +35,7 @@ import { cientifica, cifras, conSigno, corto, entero, num, pct, plural, valorP }
 const MAX_FILAS = 5; // la plantilla acepta una tabla de hasta 5 × 5
 const MAX_COLUMNAS = 5;
 const ALFA_DEFECTO = 0.05;
-const MIN_PARES = 10; // referencia didáctica: la guía usa 10 pares y la plantilla 12
+const MIN_PARES = 10; // referencia didáctica (la guía y la plantilla usan 12 pares)
 const COLUMNAS = Array.from({ length: MAX_COLUMNAS }, (_, j) => `c${j + 1}`);
 const PALETA = [COLOR.azul, COLOR.coral, COLOR.teal, COLOR.violeta, COLOR.ambar];
 /** Percentiles que se rotulan en la gráfica de probabilidad normal, con su cuantil z. */
@@ -117,7 +117,7 @@ const umbralRegresion = (est = {}) => ({
     { rango: '0.5 ≤ |r| < 0.8', texto: 'relación lineal moderada: hay tendencia, pero con bastante dispersión alrededor de la recta', activa: est.fuerza === 'Moderada' },
     { rango: '|r| < 0.5', texto: 'relación lineal débil. No descarta una relación curva: una curva fuerte puede dar r cercano a 0, por eso se mira siempre el diagrama de dispersión', activa: est.fuerza === 'Débil' },
     { rango: 'p de la pendiente < α', texto: 'la pendiente no es cero: hay evidencia de relación lineal. Con muchos pares hasta una pendiente minúscula sale significativa: mira también b en unidades del proceso y R²', activa: est.significativo === true },
-    { rango: 'R² = r²', texto: 'proporción de la variación de Y que explica la recta (guía M7 §4: 98.5 % en el ejemplo de fuerza y resistencia). El resto es dispersión que X no explica' },
+    { rango: 'R² = r²', texto: 'proporción de la variación de Y que explica la recta (guía M7 §4: 98.8 % en el ejemplo de fuerza y resistencia). El resto es dispersión que X no explica' },
     { rango: 'X fuera del rango observado', texto: 'extrapolación: la recta no está respaldada por datos y puede dar valores sin sentido (guía M7, ejercicio 2). No la uses ahí sin nuevas mediciones', activa: est.extrapolacion === true },
   ],
 });
@@ -684,7 +684,7 @@ function calcularRegresion(e) {
   const sinDatos = (texto) => ({ ...base, vacio: texto, semaforos: [{ nombre: 'Datos', estado: 'sin-datos', texto }] });
   if (!x.length && !y.length) return sinDatos('Captura los pares (X, Y): una lista de valores de X y otra de Y, del mismo largo y en el mismo orden (como las columnas de la plantilla).');
   if (x.length !== y.length) return sinDatos(`X tiene ${plural(x.length, 'dato')} y Y tiene ${plural(y.length, 'dato')}: deben ser el mismo número de pares, en el mismo orden.`);
-  if (x.length < 3) return sinDatos('Captura al menos 3 pares (X, Y) para ver la correlación y la recta; la plantilla pide 3 y la guía trabaja con 10.');
+  if (x.length < 3) return sinDatos('Captura al menos 3 pares (X, Y) para ver la correlación y la recta; la plantilla pide 3 y la guía trabaja con 12.');
 
   const nivel = 1 - alfa;
   const reg = regresionLineal(x, y, { nivel });
@@ -797,7 +797,7 @@ function calcularRegresion(e) {
   if (n < MIN_PARES) {
     semaforos.push({
       nombre: 'Número de pares', estado: 'atencion',
-      texto: `Con ${plural(n, 'par', 'pares')} la correlación es poco confiable: con pocos pares un r alto aparece por azar con facilidad (con 3 pares casi siempre). La guía trabaja con 10 pares y la plantilla con 12 (referencia didáctica: ${MIN_PARES} o más).`,
+      texto: `Con ${plural(n, 'par', 'pares')} la correlación es poco confiable: con pocos pares un r alto aparece por azar con facilidad (con 3 pares casi siempre). La guía y la plantilla trabajan con 12 pares (referencia didáctica: ${MIN_PARES} o más).`,
     });
   }
   if (pr.valido) {
@@ -1043,7 +1043,7 @@ export default function lab19(ctx = {}) {
   const presets = [
     {
       id: 'reg-plantilla', etiqueta: 'Plantilla Excel: fuerza y resistencia (12 pares)', visibleSi: esRegresion,
-      ayuda: 'Los 12 pares de la hoja «Correlacion y Regresion» (la plantilla no rotula las variables: se leen como fuerza de engarzado y resistencia de contacto). r = −0.994 y R² = 0.988. La guía publica Resistencia = 16.37 − 0.088 × Fuerza (R² = 0.985), que sale de diez pares que solo aparecen en una figura: aquí la recta es 15.662 − 0.084 × Fuerza, parecida pero no idéntica.',
+      ayuda: 'Los 12 pares de la hoja «Correlacion y Regresion», que son también los de la figura de la guía M7 (la plantilla no rotula las variables: se leen como fuerza de engarzado y resistencia de contacto). r = −0.994, R² = 0.988 y la recta 15.662 − 0.084 × Fuerza, que la guía publica redondeada: Resistencia = 15.66 − 0.084 × Fuerza.',
       valores: { ...base, herramienta: 'regresion', nombreX, unidadX, nombreY, unidadY, datosX: xPlantilla, datosY: yPlantilla, xPred, yObjetivo },
     },
     {

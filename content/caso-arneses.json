@@ -241,7 +241,7 @@
       "filas": [
         { "proveedor": "Proveedor de terminales y conectores", "entrada": "Cable, terminales, conectores", "paso": "Corte y pelado", "salida": "Arnés terminado y etiquetado", "cliente": "Montaje final del vehículo (interno)", "requisito": "" },
         { "proveedor": "Proveedor de cable", "entrada": "Plano de ruteo", "paso": "Engarzado de terminales", "salida": "Registro de inspección", "cliente": "Operador ferroviario (externo)", "requisito": "" },
-        { "proveedor": "", "entrada": "Instrucción de trabajo", "paso": "Ensamble de conectores", "salida": "", "cliente": "", "requisito": "" },
+        { "proveedor": "Ingeniería de manufactura (plano de ruteo e instrucción de trabajo)", "entrada": "Instrucción de trabajo", "paso": "Ensamble de conectores", "salida": "", "cliente": "", "requisito": "" },
         { "proveedor": "", "entrada": "", "paso": "Ruteo y amarre", "salida": "", "cliente": "", "requisito": "" },
         { "proveedor": "", "entrada": "", "paso": "Inspección final", "salida": "", "cliente": "", "requisito": "" }
       ]
@@ -414,7 +414,7 @@
   },
 
   "regresion": {
-    "_fuente": "Plantilla Excel «Correlacion y Regresion» (12 pares; la plantilla no rotula las variables: se leen como fuerza de engarzado en N y resistencia de contacto en mΩ, por coincidir con el rango de las fuerzas del caso y con el ejemplo de la guía M7 §3–4). La ecuación publicada en la guía (Resistencia = 16.37 − 0.088 × Fuerza, R² = 0.985) sale de diez pares que solo aparecen en una figura: no se puede reproducir con estos datos y por eso las cifras del LAB 19 difieren un poco.",
+    "_fuente": "Plantilla Excel «Correlacion y Regresion» (12 pares; la plantilla no rotula las variables: se leen como fuerza de engarzado en N y resistencia de contacto en mΩ, por coincidir con el rango de las fuerzas del caso y con el ejemplo de la guía M7 §3–4). Desde la segunda ronda de correcciones, la guía M7 usa estos mismos 12 pares: su figura, r = −0.994, R² = 0.988 y la ecuación publicada (Resistencia = 15.66 − 0.084 × Fuerza) salen de ellos, y el LAB 19 las reproduce.",
     "x": { "nombre": "Fuerza de engarzado", "unidad": "N" },
     "y": { "nombre": "Resistencia de contacto", "unidad": "mΩ" },
     "excel": {
@@ -423,7 +423,7 @@
       "xPrediccion": 170,
       "yObjetivo": 1.2
     },
-    "guia": { "intercepto": 16.37, "pendiente": -0.088, "r": -0.99, "r2": 0.985, "limite": 1.2, "fuerzaMinima": 173, "fuerzaTurno3": 165 }
+    "guia": { "intercepto": 15.66, "pendiente": -0.084, "r": -0.994, "r2": 0.988, "limite": 1.2, "fuerzaMinima": 173, "fuerzaTurno3": 165 }
   },
 
   "chi": {
