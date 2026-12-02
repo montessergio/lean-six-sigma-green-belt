@@ -227,11 +227,6 @@
           "tipo": "nota",
           "etiqueta": "AVISO EN EL PIE",
           "texto": "Si una de las dos bibliotecas no carga, aparece un indicador junto al contador de la diapositiva. Al recuperar la conexión, recarga la página."
-        },
-        {
-          "tipo": "nota",
-          "etiqueta": "ABRIR EN LOCAL",
-          "texto": "Si descargas el repositorio, no abras `index.html` con doble clic: el navegador bloquea la lectura de los archivos de datos. Usa un servidor local (`node tools/servir.mjs`) o la versión publicada en GitHub Pages."
         }
       ]
     },
