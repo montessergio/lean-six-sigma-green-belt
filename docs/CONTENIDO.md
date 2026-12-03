@@ -93,7 +93,7 @@ En pantallas pequeñas el contenido se apila y sí se desplaza.
 | `ejercicios` | `items[]` (campos de `ejercicio`), `columnas` | varios ejercicios en rejilla |
 | `cierre` | `puntos[]` | lista numerada de ideas para llevarse |
 | `referencias` | `titulo`, `items[]` | referencias bibliográficas |
-| `enlaces` | `items[{ texto, href, nota }]` | enlaces |
+| `enlaces` | `items[{ texto, href, nota, descarga }]`; con `descarga: true` el navegador guarda el archivo en vez de abrirlo (una cadena lo guarda con ese nombre) | enlaces; archivos para bajar, como los CSV de `recursos/datos/` (ver las diapositivas `datos-practica-a` y `datos-practica-b` de la Sesión 0) |
 | `planeada` | `nota`, `modulos[{id,titulo}]`, `labs[{id,titulo}]` | sesión pendiente de completar |
 
 ### Marcas en línea (cualquier texto)

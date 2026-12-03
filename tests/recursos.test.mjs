@@ -1,13 +1,16 @@
 /**
  * recursos.test.mjs — Los CSV de recursos/datos/ deben coincidir con content/caso-arneses.json
  * (la fuente única de las cifras del caso). Si falla: node tools/exportar-datos.mjs
+ *
+ * También comprueba que el sitio los ofrece para descargar (diapositivas «datos-practica-a» y «-b» de la Sesión 0,
+ * enlazadas desde el pie del índice) y que ningún contenido manda a los visitantes al repositorio de GitHub.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { generar } from '../tools/exportar-datos.mjs';
-import { RAIZ, caso } from './helpers.mjs';
+import { RAIZ, caso, leerJSON } from './helpers.mjs';
 
 test('los CSV de recursos/datos están al día con el caso de los arneses', () => {
   const esperados = generar();
@@ -73,4 +76,56 @@ test('Hoja de verificación (Sesión 3): la guía suma 3 defectos (1 por turno) 
   assert.deepEqual([2, 3, 4, 5].map((c) => suma(guia, c)), [1, 1, 1, 3]);
   assert.deepEqual([2, 3, 4, 5].map((c) => suma(plantilla, c)), [31, 30, 42, 103]);
   for (const f of filas) assert.equal(Number(f[2]) + Number(f[3]) + Number(f[4]), Number(f[5]), `el total de «${f[1]}» no suma sus turnos`);
+});
+
+/* ------------------------------------------------------------------ */
+/* Descargas dentro del sitio                                           */
+/* ------------------------------------------------------------------ */
+
+const IDS_DESCARGAS = ['datos-practica-a', 'datos-practica-b'];
+
+/** Enlaces de las diapositivas de descargas de la Sesión 0 (en orden de aparición). */
+function enlacesDeDescargas() {
+  const { slides } = leerJSON('content/sesiones/s0/uso.json');
+  return IDS_DESCARGAS.flatMap((id) => {
+    const diapositiva = slides.find((s) => s.id === id);
+    assert.ok(diapositiva, `falta la diapositiva «${id}» en content/sesiones/s0/uso.json`);
+    return diapositiva.bloques.filter((b) => b.tipo === 'enlaces').flatMap((b) => b.items);
+  });
+}
+
+test('Sesión 0: las diapositivas de descargas ofrecen cada CSV de recursos/datos/, sin faltar ni sobrar', () => {
+  const items = enlacesDeDescargas();
+  for (const e of items) {
+    assert.equal(e.descarga, true, `«${e.texto}» debe llevar "descarga": true para que el navegador lo guarde en vez de abrirlo`);
+    assert.ok(!e.href.startsWith('/'), `«${e.href}» debe ser una ruta relativa (con «/» al inicio se rompe en usuario.github.io/repositorio/)`);
+    assert.ok(existsSync(path.join(RAIZ, e.href)), `«${e.href}» no existe: ¿cambió el nombre del CSV?`);
+    assert.equal(e.texto, path.basename(e.href), 'el texto del enlace debe ser el nombre del archivo que se descarga');
+  }
+  const enDisco = readdirSync(path.join(RAIZ, 'recursos/datos'))
+    .filter((f) => f.endsWith('.csv'))
+    .map((f) => `recursos/datos/${f}`)
+    .sort();
+  assert.deepEqual(items.map((e) => e.href).sort(), enDisco, 'cada CSV de recursos/datos/ debe aparecer exactamente una vez en las diapositivas de descargas (y viceversa)');
+});
+
+test('el pie del índice enlaza a la primera diapositiva de descargas', () => {
+  const { pie } = leerJSON('content/manifest.json');
+  const destino = `sesion.html?s=s0#${IDS_DESCARGAS[0]}`;
+  assert.ok((pie?.enlaces ?? []).some((e) => e.href === destino), `el pie debe enlazar a ${destino}`);
+});
+
+/** Todos los .json bajo una carpeta (recursivo). */
+function jsonsDe(carpeta) {
+  return readdirSync(path.join(RAIZ, carpeta), { withFileTypes: true }).flatMap((d) =>
+    d.isDirectory() ? jsonsDe(`${carpeta}/${d.name}`) : d.name.endsWith('.json') ? [`${carpeta}/${d.name}`] : []
+  );
+}
+
+test('ningún contenido del sitio enlaza a github.com (decisión del autor: los visitantes ven el sitio, no el código)', () => {
+  const archivos = jsonsDe('content');
+  assert.ok(archivos.length > 10, 'se esperan los JSON de content/ (manifiesto, caso, sesiones y moldes)');
+  for (const ruta of archivos) {
+    assert.doesNotMatch(readFileSync(path.join(RAIZ, ruta), 'utf8'), /github\.com/i, `${ruta} enlaza a github.com`);
+  }
 });

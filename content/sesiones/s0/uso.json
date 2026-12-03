@@ -273,6 +273,84 @@
       ]
     },
     {
+      "id": "datos-practica-a",
+      "etiqueta": "SESIÓN 0 · DATOS",
+      "titulo": "Los datos del caso, para descargar (1 de 2)",
+      "subtitulo": "Sesión 1: los mismos datos que cargan los laboratorios, en CSV para practicar en Excel.",
+      "bloques": [
+        {
+          "tipo": "enlaces",
+          "items": [
+            {
+              "texto": "arneses-torque.csv",
+              "href": "recursos/datos/arneses-torque.csv",
+              "descarga": true,
+              "nota": "10 mediciones de torque (N·m); especificación de 1.2 a 1.5 · **LAB 01 y 02**"
+            },
+            {
+              "texto": "arneses-fuerza-engarzado.csv",
+              "href": "recursos/datos/arneses-fuerza-engarzado.csv",
+              "descarga": true,
+              "nota": "40 fuerzas de engarzado (N); se rechaza lo que baja de 173 N · **LAB 01 y 02**"
+            },
+            {
+              "texto": "arneses-copq-mensual.csv",
+              "href": "recursos/datos/arneses-copq-mensual.csv",
+              "descarga": true,
+              "nota": "11 costos mensuales (MXN) por categoría PAF; sin las ventas (1,500,000 MXN) · **LAB 03**"
+            },
+            {
+              "texto": "arneses-defectos.csv",
+              "href": "recursos/datos/arneses-defectos.csv",
+              "descarga": true,
+              "nota": "unidades, oportunidades y defectos: línea base, resultado final y plantillas · **LAB 04**"
+            }
+          ]
+        },
+        {
+          "tipo": "nota",
+          "etiqueta": "CÓMO ABRIRLOS",
+          "texto": "En Excel: `Datos → Obtener datos → Desde un archivo → Desde texto o CSV`, origen `UTF-8` y delimitador `coma`. Los decimales llevan punto. Con doble clic también se abren; si todo queda en una columna, usa esa ruta."
+        }
+      ]
+    },
+    {
+      "id": "datos-practica-b",
+      "etiqueta": "SESIÓN 0 · DATOS",
+      "titulo": "Los datos del caso, para descargar (2 de 2)",
+      "subtitulo": "Sesión 3: medición, capacidad y hoja de verificación. Se abren igual que los anteriores.",
+      "bloques": [
+        {
+          "tipo": "enlaces",
+          "items": [
+            {
+              "texto": "arneses-gauge-rr-asentamiento.csv",
+              "href": "recursos/datos/arneses-gauge-rr-asentamiento.csv",
+              "descarga": true,
+              "nota": "Gauge R&R de la guía: 60 lecturas de asentamiento (N), 10 piezas × 3 operadores × 2 repeticiones · **LAB 12**"
+            },
+            {
+              "texto": "arneses-capacidad-engarzado.csv",
+              "href": "recursos/datos/arneses-capacidad-engarzado.csv",
+              "descarga": true,
+              "nota": "50 fuerzas de engarzado (N) de la plantilla «Cp-Cpk»; límite inferior de 173 N · **LAB 13**"
+            },
+            {
+              "texto": "arneses-hoja-verificacion.csv",
+              "href": "recursos/datos/arneses-hoja-verificacion.csv",
+              "descarga": true,
+              "nota": "defectos por categoría y turno: la semana de la guía (3) y la plantilla (103) · **LAB 14, 15 y 19**"
+            }
+          ]
+        },
+        {
+          "tipo": "nota",
+          "etiqueta": "AL PRACTICAR EL CP-CPK",
+          "texto": "La plantilla usa R̄ = 4.4 y subgrupos de 5 como datos aparte: agrupando estas 50 lecturas en orden saldría R̄ = 5.03, y el Cpk cambiaría."
+        }
+      ]
+    },
+    {
       "id": "ruta",
       "etiqueta": "SESIÓN 0 · TU RUTA",
       "titulo": "Por dónde empezar",

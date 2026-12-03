@@ -296,11 +296,14 @@ BLOQUES.cierre = (b) => h('ol', { class: 'cierre__lista' }, (b.puntos ?? []).map
 BLOQUES.referencias = (b) =>
   h('div', { class: 'referencias' }, b.titulo ? h('span', { class: 'etiqueta' }, inline(b.titulo)) : null, (b.items ?? []).map((r) => h('p', null, inline(r))));
 
+/* `descarga: true` hace que el navegador guarde el archivo (con el nombre de la ruta) en vez de abrirlo; una cadena lo guarda con ese nombre. */
 BLOQUES.enlaces = (b) =>
   h(
     'ul',
     { class: 'lista lista--limpia enlaces' },
-    (b.items ?? []).map((e) => h('li', null, h('a', { href: e.href }, inline(e.texto)), e.nota ? h('span', { class: 'texto--tenue' }, ' — ', inline(e.nota)) : null))
+    (b.items ?? []).map((e) =>
+      h('li', null, h('a', { href: e.href, download: e.descarga || null }, inline(e.texto)), e.nota ? h('span', { class: 'texto--tenue' }, ' — ', inline(e.nota)) : null)
+    )
   );
 
 BLOQUES.planeada = (b) => {

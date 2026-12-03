@@ -204,7 +204,10 @@
         },
         {
           "tipo": "enlaces",
-          "items": [{ "texto": "Código en GitHub", "href": "https://github.com/montessergio/lean-six-sigma-green-belt", "nota": "enlace con nota opcional" }]
+          "items": [
+            { "texto": "Enlace a otra página", "href": "https://example.com", "nota": "enlace con nota opcional" },
+            { "texto": "arneses-torque.csv", "href": "recursos/datos/arneses-torque.csv", "descarga": true, "nota": "con `descarga: true` el navegador guarda el archivo" }
+          ]
         }
       ]
     }

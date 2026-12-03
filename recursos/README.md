@@ -5,13 +5,20 @@ sitio. Todos pertenecen al caso continuo: una línea de ensamble de arneses elé
 
 | Archivo | Contenido | Dónde se usa |
 |---|---|---|
-| `datos/arneses-torque.csv` | 10 mediciones de torque de terminales (N·m). Especificación: LSL 1.2 · USL 1.5. | Sesión 1 · LAB 01 y 02; Sesión 3 · LAB 13 (Cp y Cpk del torque) |
-| `datos/arneses-fuerza-engarzado.csv` | 40 mediciones de fuerza de engarzado (N). El poka-yoke rechaza lo que queda por debajo de 173 N. | Sesión 1 · LAB 01 |
-| `datos/arneses-copq-mensual.csv` | 11 conceptos de costo mensual (MXN) por categoría PAF. Ventas mensuales de referencia: 1,500,000 MXN. | Sesión 1 · LAB 03 |
+| `datos/arneses-torque.csv` | 10 mediciones de torque de terminales (N·m). Especificación: LSL 1.2 · USL 1.5. | Sesión 1 · LAB 01 y 02; Sesión 3 · LAB 13 (Cp y Cpk del torque, con la media y la desviación de estas diez lecturas: 1.355 y 0.034 N·m) |
+| `datos/arneses-fuerza-engarzado.csv` | 40 mediciones de fuerza de engarzado (N). El poka-yoke rechaza lo que queda por debajo de 173 N. | Sesión 1 · LAB 01 y 02 |
+| `datos/arneses-copq-mensual.csv` | 11 conceptos de costo mensual (MXN) por categoría PAF. Las ventas mensuales de referencia (1,500,000 MXN) no vienen en el archivo: captúralas aparte. | Sesión 1 · LAB 03 |
 | `datos/arneses-defectos.csv` | Unidades, oportunidades y defectos de la línea base, del resultado final y de las plantillas Excel. | Sesión 1 · LAB 04 |
 | `datos/arneses-gauge-rr-asentamiento.csv` | Estudio Gauge R&R de la guía (M5 §4): 60 lecturas de fuerza de asentamiento (N), 10 piezas × 3 operadores × 2 repeticiones, en formato largo (pieza, operador, repetición, fuerza), listo para Minitab o para una tabla dinámica. | Sesión 3 · LAB 12 |
 | `datos/arneses-capacidad-engarzado.csv` | 50 mediciones de fuerza de engarzado (N) del ejemplo de la plantilla «Cp-Cpk». Límite inferior de especificación: 173 N. | Sesión 3 · LAB 13 |
-| `datos/arneses-hoja-verificacion.csv` | Conteos de defectos por categoría y turno: la semana de la guía (3 defectos) y la plantilla «Hoja de Verificacion» (103 defectos). | Sesión 3 · LAB 14 |
+| `datos/arneses-hoja-verificacion.csv` | Conteos de defectos por categoría y turno: la semana de la guía (3 defectos) y la plantilla «Hoja de Verificacion» (103 defectos). | Sesión 3 · LAB 14; Sesión 4 · LAB 15 (con los turnos sumados) y LAB 19 (chi-cuadrada de torque contra el resto) |
+
+## Dónde se descargan en el sitio
+
+Los siete archivos se bajan desde la Sesión 0 (diapositivas «Los datos del caso, para descargar», ids `datos-practica-a` y
+`datos-practica-b` en `content/sesiones/s0/uso.json`) y desde el enlace «Datos de práctica (CSV)» del pie del índice. Cada
+enlace lleva `"descarga": true`, así que el navegador guarda el archivo en vez de abrirlo. Si agregas un CSV a `recursos/datos/`,
+agrégalo también a esas diapositivas: una prueba (`tests/recursos.test.mjs`) falla si falta o sobra alguno.
 
 ## Cómo abrirlos en Excel
 
