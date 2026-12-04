@@ -5,7 +5,7 @@
     {
       "id": "m11-bisagra",
       "etiqueta": "M11 · CASO INTEGRADOR",
-      "titulo": "Diez módulos, un solo hilo conductor",
+      "titulo": "Once módulos, un solo hilo conductor",
       "subtitulo": "Cada fase heredó una decisión de la anterior.",
       "bloques": [
         {
